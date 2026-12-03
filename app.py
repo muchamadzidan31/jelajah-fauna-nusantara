@@ -269,25 +269,15 @@ st.markdown(
 with st.sidebar:
 
     if os.path.exists(ICON_PATH):
-        st.markdown(
-            """
-            <div style="
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                width: 100%;
-                margin: 10px 0 15px -10px;
-            ">
-                <img src="/app/static/images/icon.png"
-                     style="
-                        width: 130px;
-                        height: auto;
-                        object-fit: contain;
-                     ">
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+
+        col1, col2, col3 = st.columns([1, 2, 1])
+
+        with col2:
+            st.image(
+                ICON_PATH,
+                width=130
+            )
+
     else:
         st.markdown("# 🐾")
 
