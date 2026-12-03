@@ -256,93 +256,6 @@ st.markdown(
         padding: 20px 0;
     }
 
-    /* ==============================
-       MAIN HEADER
-    ============================== */
-
-    /* HEADER UTAMA */
-    .main-header {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        width: 100%;
-        margin-bottom: 15px;
-    }
-
-    .main-header-logo {
-        display: block;
-        width: 100px;
-        height: 100px;
-        object-fit: contain;
-        flex-shrink: 0;
-    }
-
-    .main-header-content {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .main-header-content h2 {
-        color: #173f2a;
-        margin: 0;
-        padding: 0;
-    }
-
-    .main-header-content p {
-        color: #718078;
-        margin: 0;
-        padding: 0;
-    }
-
-    /* MOBILE */
-    @media (max-width: 768px) {
-
-        .main-header {
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            gap: 8px;
-        }
-
-        .main-header-logo {
-            width: 110px;
-            height: 110px;
-            margin: 0 auto;
-        }
-
-        .main-header-content {
-            width: 100%;
-            text-align: center;
-        }
-
-        .main-header-content h2 {
-            font-size: 22px;
-            text-align: center;
-        }
-
-        .main-header-content p {
-            font-size: 14px;
-            text-align: center;
-            margin-top: 5px;
-        }
-    }
-
-    /* Logo sidebar rata tengah */
-    [data-testid="stSidebar"] [data-testid="stImage"] {
-        width: 100%;
-    }
-
-    [data-testid="stSidebar"] [data-testid="stImage"] > div {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-    [data-testid="stSidebar"] [data-testid="stImage"] img {
-        margin: 0 auto;
-    }
-
     </style>
     """,
     unsafe_allow_html=True
@@ -356,10 +269,15 @@ st.markdown(
 with st.sidebar:
 
     if os.path.exists(ICON_PATH):
-        st.image(
-            ICON_PATH,
-            width=130
-        )
+
+        col1, col2, col3 = st.columns([1, 2, 1])
+
+        with col2:
+            st.image(
+                ICON_PATH,
+                width=130
+            )
+
     else:
         st.markdown("# 🐾")
 
@@ -417,49 +335,37 @@ with st.sidebar:
 # 5. HEADER UTAMA
 # =====================================================
 
-# =====================================================
-# 5. HEADER UTAMA
-# =====================================================
+col_logo, col_header = st.columns(
+    [0.12, 0.88],
+    vertical_alignment="center"
+)
 
-import base64
+with col_logo:
+    # Memberikan jarak dari top bar Streamlit
+    st.markdown(
+        "<div style='height: 15px;'></div>",
+        unsafe_allow_html=True
+    )
 
-if os.path.exists(ICON_PATH):
+    if os.path.exists(ICON_PATH):
+        st.image(ICON_PATH, width=100)
+    else:
+        st.markdown("# 🐾")
 
-    with open(ICON_PATH, "rb") as image_file:
-        icon_base64 = base64.b64encode(
-            image_file.read()
-        ).decode("utf-8")
-
-    header_html = f"""
-    <div class="main-header">
-
-        <img
-            src="data:image/png;base64,{icon_base64}"
-            class="main-header-logo"
-        >
-
-        <div class="main-header-content">
-            <h2>Jelajah Fauna Nusantara</h2>
-            <p>Mengenal dan Melestarikan Hewan Langka Indonesia</p>
+with col_header:
+    st.markdown(
+        """
+        <div>
+            <h2 style="margin-bottom:0;">
+                Jelajah Fauna Nusantara
+            </h2>
+            <p style="margin-top:0; color:#718078;">
+                Mengenal dan Melestarikan Hewan Langka Indonesia
+            </p>
         </div>
-
-    </div>
-    """
-
-else:
-
-    header_html = """
-    <div class="main-header">
-        <div class="main-header-emoji">🐾</div>
-
-        <div class="main-header-content">
-            <h2>Jelajah Fauna Nusantara</h2>
-            <p>Mengenal dan Melestarikan Hewan Langka Indonesia</p>
-        </div>
-    </div>
-    """
-
-st.markdown(header_html, unsafe_allow_html=True)
+        """,
+        unsafe_allow_html=True
+    )
 
 st.divider()
 
