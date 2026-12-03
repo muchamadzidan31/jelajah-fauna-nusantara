@@ -256,6 +256,42 @@ st.markdown(
         padding: 20px 0;
     }
 
+    /* ==============================
+       TOMBOL UTAMA
+    ============================== */
+
+    /* Tombol Buka AR Scanner dan Periksa Jawaban */
+    .stLinkButton a,
+    .stFormSubmitButton button {
+        background-color: #28734b !important;
+        color: #ffffff !important;
+        border: 1px solid #28734b !important;
+        border-radius: 10px;
+        font-weight: 700 !important;
+    }
+
+    /* Warna teks di dalam tombol */
+    .stLinkButton a *,
+    .stFormSubmitButton button * {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+    }
+
+    /* Efek ketika mouse diarahkan ke tombol */
+    .stLinkButton a:hover,
+    .stFormSubmitButton button:hover {
+        background-color: #174d30 !important;
+        border-color: #174d30 !important;
+        color: #ffffff !important;
+    }
+
+    /* Efek ketika tombol ditekan */
+    .stLinkButton a:active,
+    .stFormSubmitButton button:active {
+        background-color: #123d26 !important;
+        color: #ffffff !important;
+    }
+
     </style>
     """,
     unsafe_allow_html=True
