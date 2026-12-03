@@ -1,0 +1,83 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    background: #101820;
+}
+
+#info-panel {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 10;
+
+    width: 300px;
+    max-width: calc(100% - 30px);
+
+    padding: 15px;
+
+    color: white;
+    background: rgba(0, 0, 0, 0.75);
+
+    border-radius: 12px;
+}
+
+#info-panel h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+#status {
+    font-size: 13px;
+    color: #b8e6c9;
+    margin-bottom: 12px;
+}
+
+#animal-info {
+    border-top: 1px solid #555;
+    padding-top: 10px;
+}
+
+#animal-name {
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+#animal-description {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#back-button {
+    display: inline-block;
+    margin-top: 15px;
+
+    padding: 9px 12px;
+
+    color: white;
+    text-decoration: none;
+
+    background: #238b57;
+    border-radius: 7px;
+
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+
+    #info-panel {
+        top: 10px;
+        left: 10px;
+        padding: 12px;
+    }
+
+    #info-panel h2 {
+        font-size: 16px;
+    }
+
+}
