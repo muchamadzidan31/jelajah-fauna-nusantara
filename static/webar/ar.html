@@ -26,7 +26,7 @@
         <h2>🐾 Jelajah Fauna Nusantara</h2>
 
         <p id="status">
-            Arahkan kamera ke kartu edukasi.
+            Sedang menyiapkan kamera dan AR...
         </p>
 
         <div id="animal-info">
@@ -60,27 +60,44 @@
         vr-mode-ui="enabled: false"
         device-orientation-permission-ui="enabled: false">
 
-        <a-assets>
+        <a-scene
+            mindar-image="
+                imageTargetSrc: ../markers/targets.mind;
+                autoStart: true;
+            "
+            color-space="sRGB"
+            renderer="
+                colorManagement: true;
+                physicallyCorrectLights: false;
+                antialias: true;
+            "
+            vr-mode-ui="enabled: false"
+            device-orientation-permission-ui="enabled: false">
 
-            <!-- Model Komodo -->
-            <a-asset-item
-                id="komodo-model"
-                src="../models/komodo.glb">
-            </a-asset-item>
+            <a-camera
+                position="0 0 0"
+                look-controls="enabled: false">
+            </a-camera>
 
-            <!-- Model Orangutan -->
-            <a-asset-item
-                id="orangutan-model"
-                src="../models/orangutan.glb">
-            </a-asset-item>
+            <!-- TARGET 0: KOMODO -->
+            <a-entity
+                mindar-image-target="targetIndex: 0"
+                id="target-komodo">
+            </a-entity>
 
-            <!-- Model Badak Jawa -->
-            <a-asset-item
-                id="badak-model"
-                src="../models/badak-jawa.glb">
-            </a-asset-item>
+            <!-- TARGET 1: ORANGUTAN -->
+            <a-entity
+                mindar-image-target="targetIndex: 1"
+                id="target-orangutan">
+            </a-entity>
 
-        </a-assets>
+            <!-- TARGET 2: BADAK JAWA -->
+            <a-entity
+                mindar-image-target="targetIndex: 2"
+                id="target-badak">
+            </a-entity>
+
+        </a-scene>
 
         <!-- Kamera -->
         <a-camera
