@@ -260,6 +260,7 @@ st.markdown(
        MAIN HEADER
     ============================== */
 
+    /* HEADER UTAMA */
     .main-header {
         display: flex;
         align-items: center;
@@ -269,16 +270,10 @@ st.markdown(
     }
 
     .main-header-logo {
+        display: block;
         width: 100px;
         height: 100px;
         object-fit: contain;
-        flex-shrink: 0;
-    }
-
-    .main-header-emoji {
-        font-size: 75px;
-        width: 100px;
-        text-align: center;
         flex-shrink: 0;
     }
 
@@ -299,25 +294,7 @@ st.markdown(
         padding: 0;
     }
 
-    /* Logo sidebar rata tengah */
-    [data-testid="stSidebar"] [data-testid="stImage"] {
-        width: 100%;
-    }
-
-    [data-testid="stSidebar"] [data-testid="stImage"] > div {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-    [data-testid="stSidebar"] [data-testid="stImage"] img {
-        margin: 0 auto;
-    }
-
-    /* ==============================
-       RESPONSIVE MOBILE
-    ============================== */
-
+    /* MOBILE */
     @media (max-width: 768px) {
 
         .main-header {
@@ -334,26 +311,36 @@ st.markdown(
             margin: 0 auto;
         }
 
-        .main-header-emoji {
-            width: 100%;
-            text-align: center;
-        }
-
         .main-header-content {
             width: 100%;
             text-align: center;
         }
 
         .main-header-content h2 {
-            text-align: center;
             font-size: 22px;
+            text-align: center;
         }
 
         .main-header-content p {
-            text-align: center;
             font-size: 14px;
+            text-align: center;
             margin-top: 5px;
         }
+    }
+
+    /* Logo sidebar rata tengah */
+    [data-testid="stSidebar"] [data-testid="stImage"] {
+        width: 100%;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stImage"] > div {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stImage"] img {
+        margin: 0 auto;
     }
 
     </style>
@@ -430,39 +417,49 @@ with st.sidebar:
 # 5. HEADER UTAMA
 # =====================================================
 
+# =====================================================
+# 5. HEADER UTAMA
+# =====================================================
+
+import base64
+
 if os.path.exists(ICON_PATH):
-    import base64
 
     with open(ICON_PATH, "rb") as image_file:
         icon_base64 = base64.b64encode(
             image_file.read()
         ).decode("utf-8")
 
-    logo_html = f"""
+    header_html = f"""
+    <div class="main-header">
+
         <img
             src="data:image/png;base64,{icon_base64}"
             class="main-header-logo"
         >
-    """
-else:
-    logo_html = '<div class="main-header-emoji">🐾</div>'
-
-
-st.markdown(
-    f"""
-    <div class="main-header">
-        {logo_html}
 
         <div class="main-header-content">
             <h2>Jelajah Fauna Nusantara</h2>
-            <p>
-                Mengenal dan Melestarikan Hewan Langka Indonesia
-            </p>
+            <p>Mengenal dan Melestarikan Hewan Langka Indonesia</p>
+        </div>
+
+    </div>
+    """
+
+else:
+
+    header_html = """
+    <div class="main-header">
+        <div class="main-header-emoji">🐾</div>
+
+        <div class="main-header-content">
+            <h2>Jelajah Fauna Nusantara</h2>
+            <p>Mengenal dan Melestarikan Hewan Langka Indonesia</p>
         </div>
     </div>
-    """,
-    unsafe_allow_html=True
-)
+    """
+
+st.markdown(header_html, unsafe_allow_html=True)
 
 st.divider()
 
