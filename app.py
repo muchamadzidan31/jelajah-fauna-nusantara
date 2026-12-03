@@ -45,7 +45,7 @@ def show_animal_image(path, caption=None):
         st.image(
             image_path,
             caption=caption,
-            width="stretch"
+            use_container_width=True
         )
     else:
         st.info("Gambar belum tersedia.")
@@ -58,11 +58,17 @@ def render_animal_card(hewan):
 
         show_animal_image(hewan.get("gambar"))
 
-        st.markdown(f"### {hewan['nama']}")
+        st.markdown(
+            f"### {hewan['nama']}"
+        )
 
-        st.caption(hewan["ilmiah"])
+        st.caption(
+            hewan["ilmiah"]
+        )
 
-        st.write(hewan["deskripsi"])
+        st.write(
+            hewan["deskripsi"]
+        )
 
         st.divider()
 
@@ -107,7 +113,6 @@ st.markdown(
         color: #455b4c;
     }
 
-
     /* ==============================
        SIDEBAR
     ============================== */
@@ -118,33 +123,6 @@ st.markdown(
 
     [data-testid="stSidebar"] * {
         color: #ffffff;
-    }
-
-    /* Logo sidebar */
-    [data-testid="stSidebar"] [data-testid="stImage"] > div {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-    [data-testid="stSidebar"] [data-testid="stImage"] img {
-        object-fit: contain;
-    }
-
-    /* Judul sidebar */
-    .sidebar-title {
-        color: white;
-        text-align: center;
-        margin-bottom: 0;
-        font-size: 24px;
-    }
-
-    /* Deskripsi sidebar */
-    .sidebar-description {
-        font-size: 12px;
-        color: #c8dfce;
-        text-align: center;
-        line-height: 1.7;
     }
 
     [data-testid="stSidebar"] [data-testid="stRadio"] label {
@@ -160,25 +138,6 @@ st.markdown(
     [data-testid="stSidebar"] hr {
         border-color: #456d55;
     }
-
-
-    /* ==============================
-       MAIN HEADER
-    ============================== */
-
-    .main-header-content {
-        width: 100%;
-    }
-
-    .main-header-content h2 {
-        margin-bottom: 0;
-    }
-
-    .main-header-content p {
-        margin-top: 0;
-        color: #718078;
-    }
-
 
     /* ==============================
        HERO SECTION
@@ -212,7 +171,6 @@ st.markdown(
         text-transform: uppercase;
     }
 
-
     /* ==============================
        SECTION
     ============================== */
@@ -232,7 +190,6 @@ st.markdown(
         margin-bottom: 20px;
     }
 
-
     /* ==============================
        CARD
     ============================== */
@@ -246,7 +203,6 @@ st.markdown(
     [data-testid="stImage"] img {
         border-radius: 10px;
     }
-
 
     /* ==============================
        BUTTON
@@ -268,7 +224,6 @@ st.markdown(
         border-color: #1d5938;
     }
 
-
     /* ==============================
        METRIC
     ============================== */
@@ -280,7 +235,6 @@ st.markdown(
         padding: 18px;
     }
 
-
     /* ==============================
        EXPANDER
     ============================== */
@@ -290,7 +244,6 @@ st.markdown(
         border-color: #e0e9e1;
         background-color: white;
     }
-
 
     /* ==============================
        FOOTER
@@ -303,78 +256,92 @@ st.markdown(
         padding: 20px 0;
     }
 
+    /* ==============================
+       MAIN HEADER
+    ============================== */
 
-    /* =================================================
-       RESPONSIVE TABLET DAN MOBILE
-    ================================================= */
+    .main-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        width: 100%;
+        margin-bottom: 15px;
+    }
+
+    .main-header-logo {
+        width: 100px;
+        height: 100px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .main-header-emoji {
+        font-size: 75px;
+        width: 100px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    .main-header-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .main-header-content h2 {
+        color: #173f2a;
+        margin: 0;
+        padding: 0;
+    }
+
+    .main-header-content p {
+        color: #718078;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Logo sidebar rata tengah */
+    [data-testid="stSidebar"] [data-testid="stImage"] {
+        width: 100%;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stImage"] > div {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stImage"] img {
+        margin: 0 auto;
+    }
+
+    /* ==============================
+       RESPONSIVE MOBILE
+    ============================== */
 
     @media (max-width: 768px) {
 
-        /* Area konten */
-        .block-container {
-            padding-top: 1.5rem;
-            padding-bottom: 2rem;
-            padding-left: 1rem;
-            padding-right: 1rem;
-        }
-
-        /* Logo sidebar tetap di tengah */
-        [data-testid="stSidebar"] [data-testid="stImage"] {
-            width: 100%;
-        }
-
-        [data-testid="stSidebar"] [data-testid="stImage"] > div {
-            justify-content: center;
-        }
-
-        /* Judul sidebar */
-        .sidebar-title {
-            text-align: center;
-            font-size: 21px;
-        }
-
-        /* Deskripsi sidebar */
-        .sidebar-description {
-            text-align: center;
-        }
-
-        /* Header utama:
-           Mengubah dua kolom menjadi vertikal.
-           Selector khusus ini hanya menargetkan
-           header yang memiliki marker class.
-        */
-
-        [data-testid="stHorizontalBlock"]:has(.main-header-marker) {
+        .main-header {
             flex-direction: column;
-            align-items: center;
-            gap: 0;
-        }
-
-        [data-testid="stHorizontalBlock"]:has(.main-header-marker)
-        > [data-testid="column"] {
-            width: 100% !important;
-            flex: 1 1 100% !important;
-            min-width: 100% !important;
-        }
-
-        /* Logo header utama */
-        .main-header-logo {
-            display: flex;
             justify-content: center;
             align-items: center;
-            width: 100%;
-        }
-
-        .main-header-logo [data-testid="stImage"] {
-            display: flex;
-            justify-content: center;
-            width: 100%;
-        }
-
-        /* Tulisan header utama */
-        .main-header-content {
             text-align: center;
+            gap: 8px;
+        }
+
+        .main-header-logo {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto;
+        }
+
+        .main-header-emoji {
             width: 100%;
+            text-align: center;
+        }
+
+        .main-header-content {
+            width: 100%;
+            text-align: center;
         }
 
         .main-header-content h2 {
@@ -385,60 +352,8 @@ st.markdown(
         .main-header-content p {
             text-align: center;
             font-size: 14px;
+            margin-top: 5px;
         }
-
-        /* Hero */
-        .hero {
-            padding: 25px 20px;
-            border-radius: 15px;
-        }
-
-        .hero h1 {
-            font-size: 27px;
-        }
-
-        .hero p {
-            font-size: 14px;
-        }
-
-        .hero-label {
-            font-size: 11px;
-        }
-
-        /* Footer */
-        .footer {
-            text-align: center;
-        }
-    }
-
-
-    /* =================================================
-       MOBILE KECIL
-    ================================================= */
-
-    @media (max-width: 480px) {
-
-        .block-container {
-            padding-left: 0.8rem;
-            padding-right: 0.8rem;
-        }
-
-        .hero {
-            padding: 20px 16px;
-        }
-
-        .hero h1 {
-            font-size: 24px;
-        }
-
-        .main-header-content h2 {
-            font-size: 20px;
-        }
-
-        [data-testid="stMetric"] {
-            padding: 12px;
-        }
-
     }
 
     </style>
@@ -453,21 +368,17 @@ st.markdown(
 
 with st.sidebar:
 
-    # LOGO SIDEBAR
     if os.path.exists(ICON_PATH):
-
         st.image(
             ICON_PATH,
             width=130
         )
-
     else:
         st.markdown("# 🐾")
 
-    # JUDUL SIDEBAR
     st.markdown(
         """
-        <h2 class="sidebar-title">
+        <h2 style="color:white; margin-bottom:0; text-align:center; margin-left:-10px;">
             Jelajah Fauna Nusantara
         </h2>
         """,
@@ -503,7 +414,7 @@ with st.sidebar:
 
     st.markdown(
         """
-        <div class="sidebar-description">
+        <div style="font-size:12px; color:#c8dfce;">
             <b>JELAJAH FAUNA NUSANTARA</b><br>
             Media Edukasi Extended Reality
             <br><br>
@@ -519,53 +430,39 @@ with st.sidebar:
 # 5. HEADER UTAMA
 # =====================================================
 
-col_logo, col_header = st.columns(
-    [0.12, 0.88],
-    vertical_alignment="center"
-)
+if os.path.exists(ICON_PATH):
+    import base64
 
-with col_logo:
+    with open(ICON_PATH, "rb") as image_file:
+        icon_base64 = base64.b64encode(
+            image_file.read()
+        ).decode("utf-8")
 
-    # Marker khusus untuk mendeteksi header
-    st.markdown(
-        '<div class="main-header-marker"></div>',
-        unsafe_allow_html=True
-    )
+    logo_html = f"""
+        <img
+            src="data:image/png;base64,{icon_base64}"
+            class="main-header-logo"
+        >
+    """
+else:
+    logo_html = '<div class="main-header-emoji">🐾</div>'
 
-    st.markdown(
-        '<div class="main-header-logo">',
-        unsafe_allow_html=True
-    )
 
-    if os.path.exists(ICON_PATH):
-        st.image(
-            ICON_PATH,
-            width=100
-        )
-    else:
-        st.markdown("# 🐾")
+st.markdown(
+    f"""
+    <div class="main-header">
+        {logo_html}
 
-    st.markdown(
-        '</div>',
-        unsafe_allow_html=True
-    )
-
-with col_header:
-
-    st.markdown(
-        """
         <div class="main-header-content">
-            <h2>
-                Jelajah Fauna Nusantara
-            </h2>
-
+            <h2>Jelajah Fauna Nusantara</h2>
             <p>
                 Mengenal dan Melestarikan Hewan Langka Indonesia
             </p>
         </div>
-        """,
-        unsafe_allow_html=True
-    )
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
 st.divider()
 
@@ -593,7 +490,7 @@ if menu == "Beranda":
                 Augmented Reality yang interaktif.
             </p>
         </div>
-    """)
+        """)
 
     st.markdown(
         '<div class="section-label">RINGKASAN APLIKASI</div>',
@@ -622,7 +519,9 @@ if menu == "Beranda":
 
     st.write("")
 
-    st.markdown("## 🌱 Selamat Datang!")
+    st.markdown(
+        "## 🌱 Selamat Datang!"
+    )
 
     st.write(
         """
@@ -758,9 +657,13 @@ elif menu == "Detail Fauna":
 
     with col2:
 
-        st.markdown(f"## {hewan['nama']}")
+        st.markdown(
+            f"## {hewan['nama']}"
+        )
 
-        st.caption(hewan["ilmiah"])
+        st.caption(
+            hewan["ilmiah"]
+        )
 
         st.divider()
 
@@ -786,12 +689,14 @@ elif menu == "Detail Fauna":
     with col1:
 
         with st.container(border=True):
+
             st.markdown("### ⚠️ Ancaman")
             st.write(hewan["ancaman"])
 
     with col2:
 
         with st.container(border=True):
+
             st.markdown("### 🌳 Upaya Pelestarian")
             st.write(hewan["konservasi"])
 
@@ -844,7 +749,7 @@ elif menu == "AR Scanner":
                 "🚀 Buka AR Scanner",
                 ar_url,
                 type="primary",
-                width="stretch"
+                use_container_width=True
             )
 
         with col2:
@@ -1002,7 +907,9 @@ elif menu == "Kuis":
 
             with st.container(border=True):
 
-                st.markdown(f"**Pertanyaan {i + 1}**")
+                st.markdown(
+                    f"**Pertanyaan {i + 1}**"
+                )
 
                 st.write(soal["soal"])
 
@@ -1017,7 +924,7 @@ elif menu == "Kuis":
         submit = st.form_submit_button(
             "✅ Periksa Jawaban",
             type="primary",
-            width="stretch"
+            use_container_width=True
         )
 
     if submit:
