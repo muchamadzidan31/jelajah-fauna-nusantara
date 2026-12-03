@@ -16,14 +16,13 @@ body {
     left: 15px;
     z-index: 10;
 
-    width: 300px;
+    width: 280px;
     max-width: calc(100% - 30px);
 
-    padding: 15px;
-
+    padding: 14px;
     color: white;
-    background: rgba(0, 0, 0, 0.75);
 
+    background: rgba(0, 0, 0, 0.75);
     border-radius: 12px;
 }
 
@@ -56,7 +55,6 @@ body {
 #back-button {
     display: inline-block;
     margin-top: 15px;
-
     padding: 9px 12px;
 
     color: white;
@@ -64,12 +62,10 @@ body {
 
     background: #238b57;
     border-radius: 7px;
-
     font-size: 13px;
 }
 
 @media (max-width: 600px) {
-
     #info-panel {
         top: 10px;
         left: 10px;
@@ -79,5 +75,4 @@ body {
     #info-panel h2 {
         font-size: 16px;
     }
-
 }

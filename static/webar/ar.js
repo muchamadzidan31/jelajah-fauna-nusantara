@@ -1,95 +1,66 @@
+// Informasi fauna
 const animals = {
     0: {
         name: "Komodo",
         description:
-            "Komodo merupakan kadal terbesar di dunia " +
-            "yang hidup secara alami di Indonesia.",
+            "Komodo merupakan kadal terbesar di dunia yang hidup secara alami di Indonesia.",
         model: "../models/komodo.glb"
     },
-
     1: {
         name: "Orangutan",
         description:
-            "Orangutan merupakan primata yang hidup " +
-            "di hutan Sumatra dan Kalimantan.",
+            "Orangutan merupakan primata yang hidup di hutan Sumatra dan Kalimantan.",
         model: "../models/orangutan.glb"
     },
-
     2: {
         name: "Badak Jawa",
         description:
-            "Badak Jawa merupakan salah satu spesies " +
-            "badak paling langka di dunia.",
+            "Badak Jawa merupakan salah satu spesies badak paling langka di dunia.",
         model: "../models/badak-jawa.glb"
     }
 };
 
+const targetIds = [
+    "target-komodo",
+    "target-orangutan",
+    "target-badak"
+];
+
 const statusText = document.getElementById("status");
 const animalName = document.getElementById("animal-name");
-const animalDescription =
-    document.getElementById("animal-description");
-
+const animalDescription = document.getElementById("animal-description");
 const scene = document.querySelector("a-scene");
 
-const loadedModels = {};
+const modelStates = {};
 let activeTarget = null;
 
-
-// ======================================
-// TAMPILKAN INFORMASI HEWAN
-// ======================================
-
-function showAnimal(index) {
-
+function updateAnimalInfo(index) {
     const animal = animals[index];
-
-    if (!animal) return;
-
-    activeTarget = index;
-
-    statusText.textContent =
-        "Marker terdeteksi. Memuat model 3D...";
 
     animalName.textContent = animal.name;
-
-    animalDescription.textContent =
-        animal.description;
-
-    loadAnimalModel(index);
+    animalDescription.textContent = animal.description;
 }
 
-
-// ======================================
-// MEMUAT MODEL SESUAI MARKER
-// ======================================
-
 function loadAnimalModel(index) {
-
     const animal = animals[index];
-
-    const target = document.getElementById(
-        [
-            "target-komodo",
-            "target-orangutan",
-            "target-badak"
-        ][index]
-    );
+    const target = document.getElementById(targetIds[index]);
 
     if (!animal || !target) return;
 
-    // Model sudah pernah dimuat
-    if (loadedModels[index]) {
-
-        if (activeTarget === index) {
-            statusText.textContent =
-                "Hewan berhasil ditampilkan!";
-        }
-
+    // Model sudah selesai dimuat
+    if (modelStates[index] === "loaded") {
+        statusText.textContent = "Hewan berhasil ditampilkan!";
         return;
     }
 
-    // Mencegah proses pemuatan ganda
-    loadedModels[index] = "loading";
+    // Model sedang dimuat
+    if (modelStates[index] === "loading") {
+        statusText.textContent = "Model 3D sedang dimuat...";
+        return;
+    }
+
+    modelStates[index] = "loading";
+    statusText.textContent = "Sedang memuat model 3D...";
 
     const model = document.createElement("a-gltf-model");
 
@@ -98,38 +69,36 @@ function loadAnimalModel(index) {
     model.setAttribute("rotation", "0 0 0");
     model.setAttribute("scale", "0.3 0.3 0.3");
 
-    model.addEventListener("model-loaded", () => {
-
-        loadedModels[index] = model;
+    model.addEventListener("model-loaded", function () {
+        modelStates[index] = "loaded";
 
         if (activeTarget === index) {
-            statusText.textContent =
-                "Hewan berhasil ditampilkan!";
+            statusText.textContent = "Hewan berhasil ditampilkan!";
         }
-
     });
 
-    model.addEventListener("model-error", () => {
-
-        loadedModels[index] = null;
+    model.addEventListener("model-error", function () {
+        modelStates[index] = "error";
 
         if (activeTarget === index) {
             statusText.textContent =
-                "Gagal memuat model 3D. Periksa koneksi internet.";
+                "Gagal memuat model. Periksa koneksi internet.";
         }
-
     });
 
     target.appendChild(model);
 }
 
+function showAnimal(index) {
+    if (!animals[index]) return;
 
-// ======================================
-// RESET INFORMASI
-// ======================================
+    activeTarget = index;
+
+    updateAnimalInfo(index);
+    loadAnimalModel(index);
+}
 
 function resetAnimal(index) {
-
     if (activeTarget !== index) return;
 
     activeTarget = null;
@@ -144,46 +113,26 @@ function resetAnimal(index) {
         "Pindai kartu Komodo, Orangutan, atau Badak Jawa.";
 }
 
-
-// ======================================
-// EVENT KAMERA DAN AR
-// ======================================
-
-scene.addEventListener("arReady", () => {
-
+// Status AR
+scene.addEventListener("arReady", function () {
     statusText.textContent =
         "Kamera siap. Arahkan ke kartu edukasi.";
-
 });
 
-scene.addEventListener("arError", () => {
-
+scene.addEventListener("arError", function () {
     statusText.textContent =
-        "AR gagal dimulai. Periksa izin kamera dan koneksi.";
-
+        "AR gagal dimulai. Periksa izin kamera.";
 });
 
-
-// ======================================
-// EVENT DETEKSI MARKER
-// ======================================
-
-const targetIds = [
-    "target-komodo",
-    "target-orangutan",
-    "target-badak"
-];
-
-targetIds.forEach((id, index) => {
-
+// Deteksi marker
+targetIds.forEach(function (id, index) {
     const target = document.getElementById(id);
 
-    target.addEventListener("targetFound", () => {
+    target.addEventListener("targetFound", function () {
         showAnimal(index);
     });
 
-    target.addEventListener("targetLost", () => {
+    target.addEventListener("targetLost", function () {
         resetAnimal(index);
     });
-
 });
