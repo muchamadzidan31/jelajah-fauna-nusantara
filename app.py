@@ -1,7 +1,7 @@
 import streamlit as st
 from pathlib import Path
 
-st.title("📷 Tes MindAR - Badak Jawa")
+st.title("Tes MindAR - Badak Jawa")
 
 html_file = Path("static/webar/tes_mindar.html")
 
@@ -16,4 +16,4 @@ if html_file.exists():
 
 else:
 
-    st.error("File tes_mindar.html tidak ditemukan.")
+    st.error("File HTML tidak ditemukan.")
