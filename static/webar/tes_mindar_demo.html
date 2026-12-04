@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tes MindAR Demo</title>
+
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        #status {
+            position: fixed;
+            z-index: 9999;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            padding: 12px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="status">Menunggu halaman dimuat...</div>
+
+<a-scene
+    mindar-image="
+        imageTargetSrc: https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.2.5/examples/image-tracking/assets/card-example/card.mind;
+        autoStart: false;
+        uiLoading: no;
+        uiError: no;
+        uiScanning: no;
+        maxTrack: 1;
+    "
+    color-space="sRGB"
+    renderer="colorManagement: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+>
+
+    <a-camera
+        position="0 0 0"
+        look-controls="enabled: false">
+    </a-camera>
+
+    <a-entity mindar-image-target="targetIndex: 0">
+        <a-plane
+            color="blue"
+            opacity="0.7"
+            position="0 0 0"
+            width="1"
+            height="0.552">
+        </a-plane>
+    </a-entity>
+
+</a-scene>
+
+<button
+    id="startButton"
+    style="position:fixed; z-index:10000; top:65px; left:10px; padding:12px;">
+    Mulai AR
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const scene = document.querySelector("a-scene");
+    const status = document.getElementById("status");
+    const startButton = document.getElementById("startButton");
+
+    function updateStatus(message) {
+        status.textContent = message;
+        console.log("[MindAR]", message);
+    }
+
+    scene.addEventListener("loaded", function () {
+        updateStatus("A-Frame berhasil dimuat.");
+    });
+
+    scene.addEventListener("renderstart", function () {
+        console.log("A-Frame render dimulai.");
+    });
+
+    scene.addEventListener("arReady", function () {
+        updateStatus("AR SIAP! Arahkan kamera ke kartu demo.");
+    });
+
+    scene.addEventListener("arError", function (event) {
+        updateStatus("AR ERROR: " + JSON.stringify(event.detail || {}));
+    });
+
+    const target = document.querySelector(
+        '[mindar-image-target]'
+    );
+
+    target.addEventListener("targetFound", function () {
+        updateStatus("MARKER TERDETEKSI!");
+    });
+
+    target.addEventListener("targetLost", function () {
+        updateStatus("Marker tidak terlihat.");
+    });
+
+    startButton.addEventListener("click", function () {
+        const arSystem = scene.systems["mindar-image-system"];
+
+        if (!arSystem) {
+            updateStatus("ERROR: MindAR system tidak ditemukan.");
+            return;
+        }
+
+        updateStatus("Memulai MindAR...");
+
+        try {
+            arSystem.start();
+        } catch (error) {
+            updateStatus("START ERROR: " + error.message);
+            console.error(error);
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>

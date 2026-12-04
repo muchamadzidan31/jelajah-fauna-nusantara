@@ -1,19 +1,12 @@
 import streamlit as st
 from pathlib import Path
 
-st.title("📷 Tes MindAR - Badak Jawa")
+st.title("Tes MindAR Demo Resmi")
 
-html_file = Path("static/webar/tes_mindar.html")
+html_file = Path("static/webar/tes_mindar_demo.html")
 
 if html_file.exists():
-
     st.success("File HTML ditemukan.")
-
-    st.iframe(
-        html_file,
-        height=700
-    )
-
+    st.iframe(html_file, height=700)
 else:
-
-    st.error("File tes_mindar.html tidak ditemukan.")
+    st.error("File HTML tidak ditemukan.")
