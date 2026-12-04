@@ -49,6 +49,7 @@ a-scene {
     line-height: 1.5;
     color: #a9e8bd;
     margin-bottom: 12px;
+    overflow-wrap: anywhere;
 }
 
 #animal-info {
@@ -66,22 +67,27 @@ a-scene {
     line-height: 1.5;
 }
 
-/* TOMBOL KAMERA */
-#start-camera-button {
+/* TOMBOL UMUM */
+#start-camera-button,
+#download-log-button {
     display: block;
     width: 100%;
-    margin-top: 14px;
+    margin-top: 10px;
     padding: 11px;
 
     border: none;
     border-radius: 8px;
 
     color: white;
-    background: #238b57;
-
     font-size: 14px;
     font-weight: bold;
     cursor: pointer;
+}
+
+/* TOMBOL KAMERA */
+#start-camera-button {
+    margin-top: 14px;
+    background: #238b57;
 }
 
 #start-camera-button:disabled {
@@ -90,6 +96,17 @@ a-scene {
 }
 
 #start-camera-button:not(:disabled):active {
+    background: #174d30;
+}
+
+/* TOMBOL UNDUH LOG */
+#download-log-button {
+    background: #40584a;
+    border: 1px solid #70a98a;
+    font-size: 13px;
+}
+
+#download-log-button:active {
     background: #174d30;
 }
 

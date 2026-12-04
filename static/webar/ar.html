@@ -10,14 +10,22 @@
     <link rel="stylesheet" href="ar.css">
 
     <!-- A-Frame harus dimuat sebelum MindAR -->
-    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <script
+        src="https://aframe.io/releases/1.5.0/aframe.min.js"
+        onerror="window.AR_LIBRARY_ERRORS = (window.AR_LIBRARY_ERRORS || []).concat('A-Frame gagal dimuat');">
+    </script>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"
+        onerror="window.AR_LIBRARY_ERRORS = (window.AR_LIBRARY_ERRORS || []).concat('MindAR gagal dimuat');">
+    </script>
 </head>
 
 <body>
 
     <!-- PANEL KONTROL -->
     <div id="control-panel">
+
         <h2>🐾 Jelajah Fauna Nusantara</h2>
 
         <p id="status">
@@ -26,18 +34,24 @@
 
         <div id="animal-info">
             <h3 id="animal-name">Belum ada hewan terdeteksi</h3>
+
             <p id="animal-description">
                 Arahkan kamera ke kartu Komodo, Orangutan, atau Badak Jawa.
             </p>
         </div>
 
-        <button id="start-camera-button" disabled>
+        <button id="start-camera-button" type="button" disabled>
             Menyiapkan kamera...
+        </button>
+
+        <button id="download-log-button" type="button">
+            📄 Unduh Log Diagnostik
         </button>
 
         <a href="/" id="back-button">
             Kembali ke Aplikasi
         </a>
+
     </div>
 
     <!-- SCENE AR -->
