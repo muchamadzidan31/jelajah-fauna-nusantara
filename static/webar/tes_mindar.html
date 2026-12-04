@@ -3,10 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tes HTML Streamlit</title>
+
+    <title>Tes Kamera Browser</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 15px;
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: white;
+            text-align: center;
+        }
+
+        video {
+            width: 100%;
+            max-width: 600px;
+            background: black;
+            border-radius: 12px;
+        }
+
+        button {
+            padding: 14px 25px;
+            background: #20a464;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        #status {
+            color: #ffd54f;
+        }
+    </style>
 </head>
+
 <body>
-    <h1>TES HTML BERHASIL</h1>
-    <p>Jika tulisan ini muncul, file HTML berhasil dibuka.</p>
+
+    <h2>📷 Tes Akses Kamera</h2>
+
+    <p id="status">Menunggu perintah...</p>
+
+    <button id="start">Buka Kamera</button>
+
+    <br><br>
+
+    <video id="video" autoplay playsinline muted></video>
+
+    <script>
+        const video = document.getElementById("video");
+        const status = document.getElementById("status");
+        const button = document.getElementById("start");
+
+        button.addEventListener("click", async () => {
+            try {
+                status.textContent = "Meminta izin kamera...";
+
+                const stream =
+                    await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: "environment"
+                        },
+                        audio: false
+                    });
+
+                video.srcObject = stream;
+
+                status.textContent = "Kamera berhasil diaktifkan!";
+
+            } catch (error) {
+                status.textContent =
+                    "Gagal: " + error.name + " - " + error.message;
+
+                console.error(error);
+            }
+        });
+    </script>
+
 </body>
 </html>
