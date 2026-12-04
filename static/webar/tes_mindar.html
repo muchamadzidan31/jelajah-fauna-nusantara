@@ -2,158 +2,41 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Tes Kamera MindAR</title>
-
-    <script defer src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: #111;
-            color: white;
-            font-family: Arial, sans-serif;
-        }
-
-        #info {
-            position: fixed;
-            top: 15px;
-            left: 15px;
-            right: 15px;
-            z-index: 10;
-            padding: 15px;
-            border-radius: 10px;
-            background: rgba(0, 0, 0, 0.8);
-        }
-
-        #status {
-            font-size: 14px;
-            color: #ffd54f;
-        }
-
-        button {
-            width: 100%;
-            padding: 13px;
-            border: none;
-            border-radius: 8px;
-            background: #20a464;
-            color: white;
-            font-size: 16px;
-        }
-
-        button:disabled {
-            opacity: 0.5;
-        }
-
-        a-scene {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tes Library AR</title>
 </head>
-
 <body>
-
-    <div id="info">
-        <h3>📷 Tes Kamera MindAR</h3>
-        <p id="status">Memuat library...</p>
-        <button id="start-button" disabled>
-            Menunggu MindAR...
-        </button>
-    </div>
-
-    <a-scene
-        id="ar-scene"
-        mindar-image="
-            autoStart: false;
-            uiLoading: no;
-            uiError: no;
-            uiScanning: no;
-        "
-        embedded
-        vr-mode-ui="enabled: false"
-        device-orientation-permission-ui="enabled: false">
-
-        <a-camera
-            position="0 0 0"
-            look-controls="enabled: false">
-        </a-camera>
-
-    </a-scene>
+    <h2>Tes Library MindAR</h2>
+    <p id="aframe">A-Frame: menunggu...</p>
+    <p id="mindar">MindAR: menunggu...</p>
 
     <script>
-        window.addEventListener("DOMContentLoaded", () => {
-            const scene = document.querySelector("#ar-scene");
-            const status = document.querySelector("#status");
-            const button = document.querySelector("#start-button");
+        function loadScript(url, callback) {
+            const script = document.createElement("script");
+            script.src = url;
+            script.onload = callback;
+            script.onerror = () => {
+                document.getElementById("mindar").textContent =
+                    "Gagal memuat: " + url;
+            };
+            document.head.appendChild(script);
+        }
 
-            let mindarSystem = null;
+        loadScript(
+            "https://aframe.io/releases/1.5.0/aframe.min.js",
+            () => {
+                document.getElementById("aframe").textContent =
+                    "A-Frame: BERHASIL";
 
-            function updateStatus(message) {
-                status.textContent = message;
-                console.log("[MINDAR TEST]", message);
+                loadScript(
+                    "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js",
+                    () => {
+                        document.getElementById("mindar").textContent =
+                            "MindAR: BERHASIL";
+                    }
+                );
             }
-
-            scene.addEventListener("loaded", () => {
-                updateStatus("A-Frame dimuat. Memeriksa MindAR...");
-
-                mindarSystem =
-                    scene.systems["mindar-image-system"];
-
-                if (mindarSystem) {
-                    updateStatus("MindAR siap. Tekan Buka Kamera.");
-
-                    button.disabled = false;
-                    button.textContent = "Buka Kamera";
-                } else {
-                    updateStatus("MindAR tidak berhasil diinisialisasi.");
-                }
-            });
-
-            scene.addEventListener("arReady", () => {
-                updateStatus("Kamera berhasil diaktifkan!");
-
-                button.textContent = "Kamera Aktif";
-                button.disabled = true;
-            });
-
-            scene.addEventListener("arError", (event) => {
-                console.error("AR Error:", event);
-                updateStatus("Gagal mengaktifkan kamera. Periksa Console.");
-
-                button.disabled = false;
-                button.textContent = "Coba Lagi";
-            });
-
-            button.addEventListener("click", async () => {
-                try {
-                    button.disabled = true;
-                    updateStatus("Meminta akses kamera...");
-
-                    await mindarSystem.start();
-
-                    updateStatus("Perintah kamera dijalankan. Menunggu kamera aktif...");
-                } catch (error) {
-                    console.error(error);
-
-                    updateStatus(
-                        "Error: " + (error.message || error.name)
-                    );
-
-                    button.disabled = false;
-                    button.textContent = "Coba Lagi";
-                }
-            });
-        });
+        );
     </script>
-
 </body>
 </html>
