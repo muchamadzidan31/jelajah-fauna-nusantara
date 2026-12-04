@@ -9,21 +9,28 @@
 
     <link rel="stylesheet" href="ar.css">
 
-    <!-- A-Frame harus dimuat sebelum MindAR -->
+    <!--
+        defer membuat HTML tetap bisa ditampilkan
+        sambil browser mengunduh library.
+        Urutan A-Frame -> MindAR -> ar.js tetap dipertahankan.
+    -->
     <script
+        defer
         src="https://aframe.io/releases/1.5.0/aframe.min.js"
         onerror="window.AR_LIBRARY_ERRORS = (window.AR_LIBRARY_ERRORS || []).concat('A-Frame gagal dimuat');">
     </script>
 
     <script
+        defer
         src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"
         onerror="window.AR_LIBRARY_ERRORS = (window.AR_LIBRARY_ERRORS || []).concat('MindAR gagal dimuat');">
     </script>
+
+    <script defer src="ar.js"></script>
 </head>
 
 <body>
 
-    <!-- PANEL KONTROL -->
     <div id="control-panel">
 
         <h2>🐾 Jelajah Fauna Nusantara</h2>
@@ -54,7 +61,6 @@
 
     </div>
 
-    <!-- SCENE AR -->
     <a-scene
         id="ar-scene"
         mindar-image="
@@ -78,27 +84,22 @@
             look-controls="enabled: false">
         </a-camera>
 
-        <!-- TARGET KOMODO -->
         <a-entity
             id="target-komodo"
             mindar-image-target="targetIndex: 0">
         </a-entity>
 
-        <!-- TARGET ORANGUTAN -->
         <a-entity
             id="target-orangutan"
             mindar-image-target="targetIndex: 1">
         </a-entity>
 
-        <!-- TARGET BADAK JAWA -->
         <a-entity
             id="target-badak"
             mindar-image-target="targetIndex: 2">
         </a-entity>
 
     </a-scene>
-
-    <script src="ar.js"></script>
 
 </body>
 </html>
