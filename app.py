@@ -954,33 +954,18 @@ st.markdown(
 )
 
 import streamlit as st
+from pathlib import Path
 
-st.title("Tes Iframe Streamlit")
+html_file = Path("static/webar/tes_mindar.html")
 
-st.info("Jika HTML muncul di bawah ini, iframe berhasil bekerja.")
+st.title("Tes HTML Lokal")
 
-st.iframe(
-    """
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="UTF-8">
-        <style>
-            body {
-                font-family: Arial;
-                background: #e8f5e9;
-                padding: 20px;
-            }
-            h1 {
-                color: green;
-            }
-        </style>
-    </head>
-    <body>
-        <h1>TES HTML BERHASIL!</h1>
-        <p>HTML berhasil ditampilkan melalui iframe.</p>
-    </body>
-    </html>
-    """,
-    height=200
-)
+if html_file.exists():
+    st.success("File HTML ditemukan.")
+
+    st.iframe(
+        html_file,
+        height=400
+    )
+else:
+    st.error("File HTML tidak ditemukan.")
