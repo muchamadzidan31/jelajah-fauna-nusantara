@@ -3,40 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tes Library AR</title>
+    <title>Tes HTML Streamlit</title>
 </head>
 <body>
-    <h2>Tes Library MindAR</h2>
-    <p id="aframe">A-Frame: menunggu...</p>
-    <p id="mindar">MindAR: menunggu...</p>
-
-    <script>
-        function loadScript(url, callback) {
-            const script = document.createElement("script");
-            script.src = url;
-            script.onload = callback;
-            script.onerror = () => {
-                document.getElementById("mindar").textContent =
-                    "Gagal memuat: " + url;
-            };
-            document.head.appendChild(script);
-        }
-
-        loadScript(
-            "https://aframe.io/releases/1.5.0/aframe.min.js",
-            () => {
-                document.getElementById("aframe").textContent =
-                    "A-Frame: BERHASIL";
-
-                loadScript(
-                    "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js",
-                    () => {
-                        document.getElementById("mindar").textContent =
-                            "MindAR: BERHASIL";
-                    }
-                );
-            }
-        );
-    </script>
+    <h1>TES HTML BERHASIL</h1>
+    <p>Jika tulisan ini muncul, file HTML berhasil dibuka.</p>
 </body>
 </html>
