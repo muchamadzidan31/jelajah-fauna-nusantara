@@ -2,91 +2,59 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#153d2b">
+
     <title>AR Scanner - Jelajah Fauna Nusantara</title>
 
     <link rel="stylesheet" href="ar.css">
 
-    <script
-        src="https://aframe.io/releases/1.5.0/aframe.min.js"
-        onerror="window.AR_LIBRARY_ERROR='A-Frame gagal dimuat';">
-    </script>
-
-    <script
-        src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"
-        onerror="window.AR_LIBRARY_ERROR='MindAR gagal dimuat';">
-    </script>
+    <!-- A-Frame harus dimuat sebelum MindAR -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 </head>
 
 <body>
 
-    <!-- PANEL LOADING -->
-    <div id="loading-overlay">
-        <div class="loading-card">
-
-            <h2>🐾 Jelajah Fauna Nusantara</h2>
-
-            <div class="loading-spinner" id="loading-spinner"></div>
-
-            <h3 id="loading-title">Menyiapkan AR Scanner</h3>
-
-            <p id="loading-detail">
-                Memeriksa komponen aplikasi...
-            </p>
-
-            <div class="progress-track">
-                <div id="progress-fill"></div>
-            </div>
-
-            <p id="progress-step">Tahap 1 dari 4</p>
-
-            <button id="start-camera-button" disabled>
-                Menyiapkan aplikasi...
-            </button>
-
-        </div>
-    </div>
-
-    <!-- PANEL INFORMASI HEWAN -->
-    <div id="info-panel">
-
+    <!-- PANEL KONTROL -->
+    <div id="control-panel">
         <h2>🐾 Jelajah Fauna Nusantara</h2>
 
         <p id="status">
-            Kamera belum dimulai.
+            Menyiapkan AR Scanner...
         </p>
 
         <div id="animal-info">
-            <h3 id="animal-name">
-                Belum ada hewan terdeteksi
-            </h3>
-
+            <h3 id="animal-name">Belum ada hewan terdeteksi</h3>
             <p id="animal-description">
-                Pindai salah satu kartu Komodo, Orangutan, atau Badak Jawa.
+                Arahkan kamera ke kartu Komodo, Orangutan, atau Badak Jawa.
             </p>
         </div>
 
-        <a href="/app" id="back-button">
+        <button id="start-camera-button" disabled>
+            Menyiapkan kamera...
+        </button>
+
+        <a href="/" id="back-button">
             Kembali ke Aplikasi
         </a>
-
     </div>
 
     <!-- SCENE AR -->
     <a-scene
+        id="ar-scene"
         mindar-image="
             imageTargetSrc: ../markers/targets.mind;
             autoStart: false;
             uiLoading: no;
             uiError: no;
             uiScanning: no;
+            maxTrack: 1;
         "
         color-space="sRGB"
         renderer="
             colorManagement: true;
-            physicallyCorrectLights: false;
             antialias: false;
-            precision: mediump;
         "
         vr-mode-ui="enabled: false"
         device-orientation-permission-ui="enabled: false">
@@ -96,19 +64,22 @@
             look-controls="enabled: false">
         </a-camera>
 
+        <!-- TARGET KOMODO -->
         <a-entity
-            mindar-image-target="targetIndex: 0"
-            id="target-komodo">
+            id="target-komodo"
+            mindar-image-target="targetIndex: 0">
         </a-entity>
 
+        <!-- TARGET ORANGUTAN -->
         <a-entity
-            mindar-image-target="targetIndex: 1"
-            id="target-orangutan">
+            id="target-orangutan"
+            mindar-image-target="targetIndex: 1">
         </a-entity>
 
+        <!-- TARGET BADAK JAWA -->
         <a-entity
-            mindar-image-target="targetIndex: 2"
-            id="target-badak">
+            id="target-badak"
+            mindar-image-target="targetIndex: 2">
         </a-entity>
 
     </a-scene>
