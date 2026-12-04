@@ -952,3 +952,21 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
+import streamlit as st
+from pathlib import Path
+
+st.title("Tes HTML melalui Streamlit")
+
+html_file = Path("static/webar/tes_mindar.html")
+
+if html_file.exists():
+    st.success("File HTML ditemukan.")
+
+    st.iframe(
+        "/app/static/webar/tes_mindar.html",
+        height=500,
+        scrolling=True
+    )
+else:
+    st.error("File HTML tidak ditemukan.")
