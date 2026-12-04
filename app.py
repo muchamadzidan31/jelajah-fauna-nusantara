@@ -966,7 +966,8 @@ if html_file.exists():
     st.iframe(
         "/app/static/webar/tes_mindar.html",
         height=500,
-        scrolling=True
+        width="stretch",
+        alt="Halaman pengujian HTML"
     )
 else:
     st.error("File HTML tidak ditemukan.")
