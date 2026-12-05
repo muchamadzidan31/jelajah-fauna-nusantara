@@ -3,10 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tes Marker MindAR</title>
 
-    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <title>Tes MindAR - Jelajah Fauna Nusantara</title>
 
     <style>
         * {
@@ -22,12 +20,12 @@
 
         #panel {
             position: fixed;
-            z-index: 9999;
             top: 10px;
             left: 10px;
             right: 10px;
+            z-index: 9999;
             padding: 14px;
-            background: rgba(0,0,0,.9);
+            background: rgba(0, 0, 0, 0.9);
             border-radius: 10px;
         }
 
@@ -39,19 +37,19 @@
 
         #diagnostic {
             font-size: 12px;
-            line-height: 1.6;
             color: #ddd;
+            line-height: 1.6;
             overflow-wrap: anywhere;
             white-space: pre-wrap;
         }
 
         #startButton {
             width: 100%;
-            padding: 13px;
+            padding: 14px;
             margin-top: 12px;
-            border: 0;
-            border-radius: 8px;
             background: #16a34a;
+            border: none;
+            border-radius: 8px;
             color: white;
             font-size: 16px;
             font-weight: bold;
@@ -61,11 +59,11 @@
             background: #555;
         }
 
-        .target-status {
+        .target {
+            padding: 8px;
             margin-top: 6px;
-            padding: 7px;
-            border-radius: 5px;
             background: #333;
+            border-radius: 5px;
             font-size: 13px;
         }
 
@@ -76,10 +74,14 @@
         a-scene {
             position: fixed;
             inset: 0;
-            width: 100%;
-            height: 100%;
         }
     </style>
+
+    <!-- A-Frame -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+    <!-- MindAR -->
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 </head>
 
 <body>
@@ -87,27 +89,27 @@
 <div id="panel">
 
     <div id="status">
-        HTML berhasil dibuka. Menunggu JavaScript...
+        Menyiapkan pengujian...
     </div>
 
     <div id="diagnostic">
-        Memulai pemeriksaan...
+        Memeriksa library dan marker.
     </div>
 
-    <div id="status0" class="target-status">
-        Komodo (Indeks 0): Belum terdeteksi
+    <div id="komodo" class="target">
+        Komodo (Target 0): Belum terdeteksi
     </div>
 
-    <div id="status1" class="target-status">
-        Orangutan (Indeks 1): Belum terdeteksi
+    <div id="orangutan" class="target">
+        Orangutan (Target 1): Belum terdeteksi
     </div>
 
-    <div id="status2" class="target-status">
-        Badak Jawa (Indeks 2): Belum terdeteksi
+    <div id="badak" class="target">
+        Badak Jawa (Target 2): Belum terdeteksi
     </div>
 
     <button id="startButton" disabled>
-        Memeriksa marker...
+        MEMERIKSA...
     </button>
 
 </div>
@@ -126,12 +128,13 @@
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
 >
+
     <a-camera
         position="0 0 0"
         look-controls="enabled: false">
     </a-camera>
 
-    <!-- KOMODO -->
+    <!-- KOMODO: TARGET 0 -->
     <a-entity
         id="target-komodo"
         mindar-image-target="targetIndex: 0">
@@ -153,7 +156,7 @@
 
     </a-entity>
 
-    <!-- ORANGUTAN -->
+    <!-- ORANGUTAN: TARGET 1 -->
     <a-entity
         id="target-orangutan"
         mindar-image-target="targetIndex: 1">
@@ -175,7 +178,7 @@
 
     </a-entity>
 
-    <!-- BADAK JAWA -->
+    <!-- BADAK JAWA: TARGET 2 -->
     <a-entity
         id="target-badak"
         mindar-image-target="targetIndex: 2">
@@ -201,6 +204,7 @@
 
 <script>
 (function () {
+
     "use strict";
 
     const status = document.getElementById("status");
@@ -214,25 +218,53 @@
     ).href;
 
     let markerValid = false;
-    let arReady = false;
     let arStarting = false;
+    let arReady = false;
 
-    function showStatus(message) {
+    function setStatus(message) {
         status.textContent = message;
-        console.log("[MindAR]", message);
+        console.log("[AR]", message);
     }
 
-    function showDiagnostic(message) {
+    function setDiagnostic(message) {
         diagnostic.textContent = message;
         console.log("[Diagnostic]", message);
     }
 
     /*
-     * 1. Pastikan library tersedia.
+     * TANGANI ERROR JAVASCRIPT
+     */
+    window.addEventListener("error", function (event) {
+        setStatus("JAVASCRIPT ERROR!");
+
+        setDiagnostic(
+            event.message || "Terjadi kesalahan JavaScript."
+        );
+
+        console.error(event);
+    });
+
+    window.addEventListener("unhandledrejection", function (event) {
+        setStatus("PROSES GAGAL!");
+
+        setDiagnostic(
+            String(event.reason)
+        );
+
+        console.error(event.reason);
+    });
+
+    /*
+     * PERIKSA LIBRARY
      */
     if (typeof AFRAME === "undefined") {
-        showStatus("ERROR: A-Frame tidak berhasil dimuat.");
-        showDiagnostic("Periksa koneksi CDN A-Frame.");
+
+        setStatus("A-FRAME GAGAL DIMUAT");
+
+        setDiagnostic(
+            "Periksa koneksi ke CDN A-Frame."
+        );
+
         return;
     }
 
@@ -240,60 +272,63 @@
         !AFRAME.components["mindar-image"] ||
         !AFRAME.components["mindar-image-target"]
     ) {
-        showStatus("ERROR: Komponen MindAR tidak ditemukan.");
-        showDiagnostic("Library MindAR gagal dimuat atau gagal didaftarkan.");
+
+        setStatus("MINDAR GAGAL DIMUAT");
+
+        setDiagnostic(
+            "Komponen MindAR tidak ditemukan. Periksa CDN MindAR."
+        );
+
         return;
     }
 
-    showStatus("JavaScript berhasil dijalankan!");
-    showDiagnostic("Library A-Frame dan MindAR tersedia.");
+    setStatus("LIBRARY BERHASIL DIMUAT");
+
+    setDiagnostic(
+        "A-Frame dan MindAR tersedia. Memeriksa file marker..."
+    );
 
     /*
-     * 2. Periksa file marker.
+     * PERIKSA FILE MARKER
      */
     async function checkMarker() {
+
         try {
-            showStatus("Memeriksa file marker...");
 
             const controller = new AbortController();
 
-            const timer = setTimeout(function () {
+            const timeout = setTimeout(function () {
                 controller.abort();
             }, 20000);
 
             let response;
 
             try {
+
                 response = await fetch(markerURL, {
                     cache: "no-store",
                     signal: controller.signal
                 });
+
             } finally {
-                clearTimeout(timer);
+
+                clearTimeout(timeout);
+
             }
 
             if (!response.ok) {
-                throw new Error("HTTP " + response.status);
+                throw new Error(
+                    "HTTP " + response.status
+                );
             }
 
             const contentType =
-                response.headers.get("content-type") || "tidak diketahui";
+                response.headers.get("content-type") ||
+                "tidak diketahui";
 
             const buffer = await response.arrayBuffer();
 
             const size = buffer.byteLength;
-
-            if (size < 10000) {
-                throw new Error(
-                    "Respons terlalu kecil: " + size + " bytes"
-                );
-            }
-
-            const firstBytes = Array.from(
-                new Uint8Array(buffer.slice(0, 16))
-            ).map(function (value) {
-                return value.toString(16).padStart(2, "0");
-            }).join(" ");
 
             const preview = new TextDecoder()
                 .decode(buffer.slice(0, 100))
@@ -305,131 +340,140 @@
                 preview.startsWith("<html")
             ) {
                 throw new Error(
-                    "Server mengirim HTML, bukan file .mind."
+                    "Server mengembalikan HTML, bukan file marker."
+                );
+            }
+
+            if (size < 10000) {
+                throw new Error(
+                    "Ukuran file tidak sesuai: " + size + " bytes."
                 );
             }
 
             markerValid = true;
 
-            showStatus("FILE MARKER BERHASIL DIBACA!");
+            setStatus("FILE MARKER BERHASIL DIBACA!");
 
-            showDiagnostic(
-                "URL: " + markerURL +
-                "\nHTTP: " + response.status +
+            setDiagnostic(
+                "HTTP: " + response.status +
                 "\nContent-Type: " + contentType +
-                "\nUkuran: " + size.toLocaleString("id-ID") + " bytes" +
-                "\nByte awal: " + firstBytes
+                "\nUkuran: " + size.toLocaleString("id-ID") +
+                " bytes"
             );
 
             button.disabled = false;
             button.textContent = "MULAI AR SCANNER";
 
         } catch (error) {
-            markerValid = false;
 
-            showStatus("GAGAL MEMBACA MARKER!");
+            setStatus("GAGAL MEMBACA FILE MARKER!");
 
-            showDiagnostic(
+            setDiagnostic(
                 error.name === "AbortError"
-                    ? "Pemeriksaan file timeout setelah 20 detik."
+                    ? "Pemeriksaan marker timeout."
                     : error.message
             );
 
             console.error(error);
+
         }
     }
 
     /*
-     * 3. Event deteksi target.
+     * DAFTARKAN TARGET
      */
-    const targets = [
+    const targetDefinitions = [
         {
             id: "target-komodo",
-            statusId: "status0",
-            name: "Komodo",
-            index: 0
+            label: "komodo",
+            name: "Komodo"
         },
         {
             id: "target-orangutan",
-            statusId: "status1",
-            name: "Orangutan",
-            index: 1
+            label: "orangutan",
+            name: "Orangutan"
         },
         {
             id: "target-badak",
-            statusId: "status2",
-            name: "Badak Jawa",
-            index: 2
+            label: "badak",
+            name: "Badak Jawa"
         }
     ];
 
-    targets.forEach(function (target) {
+    targetDefinitions.forEach(function (target) {
+
         const element = document.getElementById(target.id);
+        const label = document.getElementById(target.label);
 
         element.addEventListener("targetFound", function () {
-            const label = document.getElementById(target.statusId);
 
             label.textContent =
-                target.name + ": TERDETEKSI (Indeks " +
-                target.index + ")";
+                target.name + ": TERDETEKSI";
 
             label.classList.add("found");
 
-            showStatus(target.name + " berhasil terdeteksi!");
+            setStatus(target.name + " berhasil terdeteksi!");
+
         });
 
         element.addEventListener("targetLost", function () {
-            const label = document.getElementById(target.statusId);
 
             label.textContent =
-                target.name + ": Tidak terlihat";
+                target.name + ": Belum terdeteksi";
 
             label.classList.remove("found");
 
-            showStatus("Menunggu marker " + target.name + "...");
+            setStatus("Menunggu marker " + target.name + "...");
+
         });
+
     });
 
     /*
-     * 4. Event MindAR.
+     * EVENT MINDAR
      */
     scene.addEventListener("arReady", function () {
+
         arReady = true;
         arStarting = false;
 
-        showStatus("AR SIAP! Arahkan kamera ke kartu fauna.");
+        setStatus("AR SIAP! Arahkan kamera ke kartu fauna.");
 
-        showDiagnostic(
-            "MindAR berhasil dimulai. Menunggu marker."
+        setDiagnostic(
+            "MindAR berhasil diinisialisasi."
         );
 
         button.disabled = false;
         button.textContent = "AR SEDANG BERJALAN";
+
     });
 
     scene.addEventListener("arError", function (event) {
+
         arStarting = false;
 
-        showStatus("MINDAR ERROR!");
+        setStatus("MINDAR ERROR!");
 
-        showDiagnostic(
+        setDiagnostic(
             event.detail
                 ? JSON.stringify(event.detail)
-                : "Kesalahan saat inisialisasi MindAR."
+                : "Kesalahan inisialisasi MindAR."
         );
 
         button.disabled = false;
-        button.textContent = "COBA MULAI LAGI";
+        button.textContent = "COBA LAGI";
 
-        console.error("MindAR error:", event);
+        console.error(event);
+
     });
 
     /*
-     * 5. Tombol mulai.
+     * MULAI KAMERA
      */
     button.addEventListener("click", async function () {
+
         if (!markerValid) {
-            showStatus("File marker belum berhasil diperiksa.");
+            setStatus("File marker belum berhasil dibaca.");
             return;
         }
 
@@ -440,35 +484,50 @@
         const system = scene.systems["mindar-image-system"];
 
         if (!system) {
-            showStatus("MindAR system tidak ditemukan.");
+
+            setStatus("MINDAR SYSTEM TIDAK DITEMUKAN");
+
+            setDiagnostic(
+                "Komponen sistem MindAR belum tersedia."
+            );
+
             return;
+
         }
 
         try {
+
             arStarting = true;
+
             button.disabled = true;
 
-            showStatus("Memulai kamera...");
-            showDiagnostic("Menunggu izin akses kamera.");
+            setStatus("MEMULAI KAMERA...");
+
+            setDiagnostic(
+                "Menunggu izin kamera dari browser."
+            );
 
             await system.start();
 
         } catch (error) {
+
             arStarting = false;
 
-            showStatus("GAGAL MEMULAI AR!");
+            setStatus("GAGAL MEMULAI KAMERA");
 
-            showDiagnostic(error.message || String(error));
+            setDiagnostic(error.message || String(error));
 
             button.disabled = false;
-            button.textContent = "COBA MULAI LAGI";
+            button.textContent = "COBA LAGI";
 
             console.error(error);
+
         }
+
     });
 
     /*
-     * 6. Jalankan pemeriksaan.
+     * JALANKAN PEMERIKSAAN
      */
     checkMarker();
 
