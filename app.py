@@ -12,6 +12,5 @@ st.info("Halaman ini digunakan untuk menguji tiga marker fauna.")
 
 st.iframe(
     "/app/static/webar/tes_mindar.html",
-    height=850,
-    scrolling=True
+    height=850
 )
