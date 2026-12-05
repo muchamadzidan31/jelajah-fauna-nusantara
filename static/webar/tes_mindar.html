@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-          content="width=device-width, initial-scale=1">
+          content="width=device-width, initial-scale=1.0">
 
-    <title>Tes MindAR - Badak Jawa</title>
+    <title>Tes Marker MindAR - Jelajah Fauna Nusantara</title>
 
     <!-- A-Frame -->
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
@@ -22,630 +22,443 @@
             margin: 0;
             padding: 0;
             font-family: Arial, sans-serif;
-            background: #111;
+            background: #101820;
             color: white;
         }
 
         #panel {
             position: fixed;
+            z-index: 10000;
             top: 10px;
             left: 10px;
             right: 10px;
-            z-index: 1000;
-            padding: 15px;
+            padding: 14px;
             border-radius: 10px;
-            background: rgba(0, 0, 0, 0.88);
-        }
-
-        #panel h3 {
-            margin: 0 0 12px;
+            background: rgba(0, 0, 0, 0.85);
+            box-shadow: 0 3px 12px rgba(0,0,0,.3);
         }
 
         #status {
-            color: #ffd54f;
             font-size: 14px;
+            font-weight: bold;
             line-height: 1.5;
-            overflow-wrap: anywhere;
+            margin-bottom: 8px;
         }
 
         #diagnostic {
-            color: #ccc;
             font-size: 12px;
+            color: #ddd;
             line-height: 1.5;
             overflow-wrap: anywhere;
         }
 
-        button {
+        #startButton {
             width: 100%;
             padding: 13px;
+            margin-top: 12px;
             border: none;
             border-radius: 8px;
-            background: #20a464;
+            background: #16a34a;
             color: white;
             font-size: 16px;
-            cursor: pointer;
+            font-weight: bold;
         }
 
-        button:disabled {
-            background: #777;
+        #startButton:disabled {
+            background: #555;
+        }
+
+        #targetList {
+            margin-top: 10px;
+            display: grid;
+            gap: 5px;
+            font-size: 13px;
+        }
+
+        .target-status {
+            padding: 6px 8px;
+            border-radius: 5px;
+            background: #333;
+        }
+
+        .found {
+            background: #166534;
+            color: white;
+        }
+
+        .lost {
+            background: #854d0e;
+            color: white;
         }
 
         a-scene {
-            position: fixed;
-            inset: 0;
+            width: 100%;
+            height: 100%;
         }
     </style>
 </head>
 
 <body>
 
-    <!-- PANEL STATUS -->
-    <div id="panel">
+<div id="panel">
 
-        <h3>📷 Tes MindAR - Badak Jawa</h3>
-
-        <p id="status">
-            Memuat A-Frame dan MindAR...
-        </p>
-
-        <p id="diagnostic">
-            Diagnostik: menunggu...
-        </p>
-
-        <button id="start" disabled>
-            Menunggu MindAR...
-        </button>
-
+    <div id="status">
+        Memeriksa file marker...
     </div>
 
+    <div id="diagnostic">
+        Menyiapkan pengujian MindAR.
+    </div>
 
-    <!-- SCENE MINDAR -->
-    <a-scene
-        id="scene"
+    <div id="targetList">
+        <div id="status0" class="target-status">
+            Indeks 0 - Komodo: Belum terdeteksi
+        </div>
 
-        mindar-image="
-            imageTargetSrc: https://jelajah-fauna-nusantara.streamlit.app/app/static/markers/targets.mind;
-            autoStart: false;
-            uiLoading: no;
-            uiError: no;
-            uiScanning: no;
-            maxTrack: 1;
-        "
+        <div id="status1" class="target-status">
+            Indeks 1 - Orangutan: Belum terdeteksi
+        </div>
 
-        color-space="sRGB"
+        <div id="status2" class="target-status">
+            Indeks 2 - Badak Jawa: Belum terdeteksi
+        </div>
+    </div>
 
-        renderer="
-            colorManagement: true;
-            antialias: false;
-        "
+    <button id="startButton" disabled>
+        Memeriksa marker...
+    </button>
 
-        vr-mode-ui="enabled: false"
+</div>
 
-        device-orientation-permission-ui="enabled: false">
+<a-scene
+    mindar-image="
+        imageTargetSrc: /app/static/markers/targets.mind;
+        autoStart: false;
+        uiLoading: no;
+        uiError: no;
+        uiScanning: no;
+        maxTrack: 3;
+    "
+    color-space="sRGB"
+    renderer="colorManagement: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+>
 
-        <!-- KAMERA -->
-        <a-camera
+    <a-camera
+        position="0 0 0"
+        look-controls="enabled: false">
+    </a-camera>
+
+    <!-- TARGET 0: KOMODO -->
+    <a-entity
+        id="target-komodo"
+        mindar-image-target="targetIndex: 0">
+
+        <a-plane
+            color="#16a34a"
+            opacity="0.55"
             position="0 0 0"
-            look-controls="enabled: false">
-        </a-camera>
+            width="0.8"
+            height="0.5">
+        </a-plane>
 
-        <!-- TARGET BADAK JAWA -->
-        <!-- Tidak menggunakan model 3D -->
+        <a-text
+            value="KOMODO TERDETEKSI"
+            color="#ffffff"
+            align="center"
+            width="2.5"
+            position="0 0 0.02">
+        </a-text>
 
-        <a-entity
-            id="target-badak"
-            mindar-image-target="targetIndex: 2">
-        </a-entity>
+    </a-entity>
 
-    </a-scene>
+    <!-- TARGET 1: ORANGUTAN -->
+    <a-entity
+        id="target-orangutan"
+        mindar-image-target="targetIndex: 1">
 
+        <a-plane
+            color="#2563eb"
+            opacity="0.55"
+            position="0 0 0"
+            width="0.8"
+            height="0.5">
+        </a-plane>
 
-    <!-- JAVASCRIPT -->
-    <script>
+        <a-text
+            value="ORANGUTAN TERDETEKSI"
+            color="#ffffff"
+            align="center"
+            width="2.5"
+            position="0 0 0.02">
+        </a-text>
 
-        // =========================================
-        // 1. ELEMENT HTML
-        // =========================================
+    </a-entity>
 
-        const scene = document.querySelector("#scene");
+    <!-- TARGET 2: BADAK JAWA -->
+    <a-entity
+        id="target-badak"
+        mindar-image-target="targetIndex: 2">
 
-        const statusText = document.querySelector("#status");
+        <a-plane
+            color="#dc2626"
+            opacity="0.55"
+            position="0 0 0"
+            width="0.8"
+            height="0.5">
+        </a-plane>
 
-        const diagnosticText =
-            document.querySelector("#diagnostic");
+        <a-text
+            value="BADAK JAWA TERDETEKSI"
+            color="#ffffff"
+            align="center"
+            width="2.5"
+            position="0 0 0.02">
+        </a-text>
 
-        const startButton =
-            document.querySelector("#start");
+    </a-entity>
 
-        const targetBadak =
-            document.querySelector("#target-badak");
+</a-scene>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
 
-        // =========================================
-        // 2. KONFIGURASI
-        // =========================================
+    const MARKER_URL =
+        "/app/static/markers/targets.mind";
 
-        const MARKER_URL =
-            "https://jelajah-fauna-nusantara.streamlit.app/app/static/markers/targets.mind";
+    const status = document.getElementById("status");
+    const diagnostic = document.getElementById("diagnostic");
+    const startButton = document.getElementById("startButton");
 
-        const TARGET_INDEX = 2;
+    const scene = document.querySelector("a-scene");
 
-        const TIMEOUT_DURATION = 30000;
+    let markerValid = false;
+    let arReady = false;
 
+    function setStatus(message) {
+        status.textContent = message;
+        console.log("[MindAR]", message);
+    }
 
-        // =========================================
-        // 3. VARIABEL
-        // =========================================
+    function setDiagnostic(message) {
+        diagnostic.textContent = message;
+        console.log("[Diagnostic]", message);
+    }
 
-        let arSystem = null;
+    function updateTarget(index, name, found) {
+        const element = document.getElementById("status" + index);
 
-        let sceneReady = false;
+        if (!element) return;
 
-        let arReady = false;
+        if (found) {
+            element.textContent =
+                "Indeks " + index + " - " + name + ": TERDETEKSI";
 
-        let arStarting = false;
+            element.className = "target-status found";
 
-        let timeoutHandler = null;
+            setStatus(name + " berhasil terdeteksi!");
+        } else {
+            element.textContent =
+                "Indeks " + index + " - " + name + ": Tidak terlihat";
 
+            element.className = "target-status lost";
 
-        // =========================================
-        // 4. FUNGSI STATUS
-        // =========================================
-
-        function setStatus(message) {
-
-            statusText.textContent = message;
-
-            console.log("[MINDAR STATUS]", message);
-
+            setStatus(name + " tidak terlihat.");
         }
+    }
 
+    /*
+     * 1. Periksa file marker dari server
+     */
+    async function checkMarker() {
 
-        function setDiagnostic(message) {
+        try {
+            setStatus("Memeriksa file targets.mind...");
 
-            diagnosticText.textContent =
-                "Diagnostik: " + message;
+            const response = await fetch(MARKER_URL, {
+                method: "GET",
+                cache: "no-store"
+            });
 
-            console.log("[MINDAR DIAGNOSTIC]", message);
-
-        }
-
-
-        // =========================================
-        // 5. INISIALISASI MINDAR
-        // =========================================
-
-        function initializeMindAR() {
-
-            if (sceneReady) return;
-
-            sceneReady = true;
-
-            setStatus(
-                "A-Frame selesai dimuat. Memeriksa MindAR..."
-            );
-
-            arSystem =
-                scene.systems["mindar-image-system"];
-
-            if (!arSystem) {
-
-                setStatus(
-                    "Sistem MindAR tidak ditemukan."
+            if (!response.ok) {
+                throw new Error(
+                    "HTTP " + response.status
                 );
-
-                setDiagnostic(
-                    "Periksa apakah library MindAR berhasil dimuat."
-                );
-
-                console.error(
-                    "mindar-image-system tidak ditemukan."
-                );
-
-                return;
             }
 
-            setStatus(
-                "MindAR siap. Tekan tombol Buka Kamera."
-            );
+            const contentType =
+                response.headers.get("content-type") || "tidak diketahui";
+
+            const buffer = await response.arrayBuffer();
+
+            const fileSize = buffer.byteLength;
+
+            if (fileSize < 10000) {
+                throw new Error(
+                    "Ukuran file terlalu kecil: " + fileSize + " bytes. " +
+                    "Periksa apakah server mengirim file .mind atau halaman HTML."
+                );
+            }
+
+            const firstBytes = Array.from(
+                new Uint8Array(buffer.slice(0, 12))
+            ).map(function (value) {
+                return value.toString(16).padStart(2, "0");
+            }).join(" ");
+
+            markerValid = true;
+
+            setStatus("File marker berhasil ditemukan!");
 
             setDiagnostic(
-                "A-Frame dan MindAR berhasil diinisialisasi."
+                "HTTP: " + response.status +
+                " | Ukuran: " + fileSize.toLocaleString("id-ID") +
+                " bytes | Content-Type: " + contentType +
+                " | 12 byte awal: " + firstBytes
             );
 
             startButton.disabled = false;
+            startButton.textContent = "MULAI AR SCANNER";
 
-            startButton.textContent = "Buka Kamera";
+        } catch (error) {
 
-        }
+            markerValid = false;
 
+            setStatus("GAGAL MEMBACA FILE MARKER!");
 
-        // =========================================
-        // 6. EVENT A-FRAME LOADED
-        // =========================================
-
-        scene.addEventListener("loaded", () => {
-
-            console.log(
-                "A-Frame scene loaded."
-            );
-
-            initializeMindAR();
-
-        });
-
-
-        // =========================================
-        // 7. EVENT AR READY
-        // =========================================
-
-        scene.addEventListener("arReady", () => {
-
-            arReady = true;
-
-            arStarting = false;
-
-            if (timeoutHandler) {
-
-                clearTimeout(timeoutHandler);
-
-                timeoutHandler = null;
-
-            }
-
-            setStatus(
-                "KAMERA MINDAR AKTIF! Arahkan ke kartu Badak Jawa."
-            );
-
-            setDiagnostic(
-                "MindAR berhasil menjalankan image tracking."
-            );
-
-            startButton.textContent = "Kamera Aktif";
+            setDiagnostic(error.message);
 
             startButton.disabled = true;
 
-            console.log(
-                "EVENT arReady berhasil diterima."
-            );
+            console.error(error);
+        }
+    }
 
-        });
+    /*
+     * 2. Event inisialisasi MindAR
+     */
+    scene.addEventListener("loaded", function () {
+        console.log("A-Frame berhasil dimuat.");
+    });
 
+    scene.addEventListener("arReady", function () {
 
-        // =========================================
-        // 8. EVENT AR ERROR
-        // =========================================
+        arReady = true;
 
-        scene.addEventListener("arError", (event) => {
+        setStatus(
+            "AR SIAP! Arahkan kamera ke salah satu kartu fauna."
+        );
 
-            arStarting = false;
+        setDiagnostic(
+            "MindAR berhasil diinisialisasi. Menunggu marker terdeteksi."
+        );
 
-            if (timeoutHandler) {
+        startButton.disabled = false;
+        startButton.textContent = "AR SEDANG BERJALAN";
+    });
 
-                clearTimeout(timeoutHandler);
+    scene.addEventListener("arError", function (event) {
 
-                timeoutHandler = null;
+        setStatus("MINDAR ERROR!");
 
-            }
+        setDiagnostic(
+            JSON.stringify(event.detail || "Tidak ada detail error.")
+        );
 
-            console.error(
-                "MINDAR ERROR:",
-                event
-            );
+        console.error("MindAR error:", event);
+    });
 
-            let errorMessage =
-                "MindAR gagal memulai AR. Periksa Console.";
+    /*
+     * 3. Event target Komodo
+     */
+    const targetKomodo =
+        document.getElementById("target-komodo");
 
-            if (event.detail) {
+    targetKomodo.addEventListener("targetFound", function () {
+        updateTarget(0, "Komodo", true);
+    });
 
-                console.error(
-                    "Detail error:",
-                    event.detail
-                );
+    targetKomodo.addEventListener("targetLost", function () {
+        updateTarget(0, "Komodo", false);
+    });
 
-                if (event.detail.error) {
+    /*
+     * 4. Event target Orangutan
+     */
+    const targetOrangutan =
+        document.getElementById("target-orangutan");
 
-                    errorMessage =
-                        event.detail.error.message ||
-                        errorMessage;
+    targetOrangutan.addEventListener("targetFound", function () {
+        updateTarget(1, "Orangutan", true);
+    });
 
-                }
+    targetOrangutan.addEventListener("targetLost", function () {
+        updateTarget(1, "Orangutan", false);
+    });
 
-            }
+    /*
+     * 5. Event target Badak Jawa
+     */
+    const targetBadak =
+        document.getElementById("target-badak");
 
+    targetBadak.addEventListener("targetFound", function () {
+        updateTarget(2, "Badak Jawa", true);
+    });
+
+    targetBadak.addEventListener("targetLost", function () {
+        updateTarget(2, "Badak Jawa", false);
+    });
+
+    /*
+     * 6. Tombol mulai AR
+     */
+    startButton.addEventListener("click", function () {
+
+        if (!markerValid) {
+            setStatus("File marker belum valid.");
+            return;
+        }
+
+        if (arReady) {
             setStatus(
-                "MINDAR ERROR: " + errorMessage
+                "AR sedang berjalan. Arahkan kamera ke kartu fauna."
             );
+            return;
+        }
 
-            setDiagnostic(
-                "Event arError diterima."
-            );
+        const arSystem =
+            scene.systems["mindar-image-system"];
+
+        if (!arSystem) {
+            setStatus("MindAR system tidak ditemukan.");
+            return;
+        }
+
+        startButton.disabled = true;
+
+        setStatus("Memulai kamera dan MindAR...");
+
+        try {
+            arSystem.start();
+        } catch (error) {
 
             startButton.disabled = false;
 
-            startButton.textContent = "Coba Lagi";
+            setStatus("Gagal memulai AR: " + error.message);
 
-        });
-
-
-        // =========================================
-        // 9. EVENT MARKER DITEMUKAN
-        // =========================================
-
-        targetBadak.addEventListener(
-            "targetFound",
-            () => {
-
-                setStatus(
-                    "BERHASIL! KARTU BADAK JAWA TERDETEKSI."
-                );
-
-                setDiagnostic(
-                    "Target index " +
-                    TARGET_INDEX +
-                    " ditemukan."
-                );
-
-                console.log(
-                    "Marker Badak Jawa ditemukan."
-                );
-
-            }
-        );
-
-
-        // =========================================
-        // 10. EVENT MARKER HILANG
-        // =========================================
-
-        targetBadak.addEventListener(
-            "targetLost",
-            () => {
-
-                setStatus(
-                    "Marker tidak terdeteksi. Arahkan kembali kamera."
-                );
-
-                setDiagnostic(
-                    "Kamera aktif, tetapi target tidak terlihat."
-                );
-
-                console.log(
-                    "Marker Badak Jawa hilang."
-                );
-
-            }
-        );
-
-
-        // =========================================
-        // 11. PEMERIKSAAN FILE MARKER
-        // =========================================
-
-        async function checkMarker() {
-
-            setStatus(
-                "Memeriksa file targets.mind..."
-            );
-
-            const response = await fetch(
-                MARKER_URL,
-                {
-                    method: "GET",
-                    cache: "no-store"
-                }
-            );
-
-            if (!response.ok) {
-
-                throw new Error(
-                    "HTTP " + response.status +
-                    " ketika mengambil marker."
-                );
-
-            }
-
-            const data = await response.arrayBuffer();
-
-            if (data.byteLength === 0) {
-
-                throw new Error(
-                    "File marker kosong."
-                );
-
-            }
-
-            const size =
-                data.byteLength.toLocaleString("id-ID");
-
-            const contentType =
-                response.headers.get("content-type");
-
-            console.log(
-                "Marker URL:",
-                MARKER_URL
-            );
-
-            console.log(
-                "HTTP:",
-                response.status
-            );
-
-            console.log(
-                "Content-Type:",
-                contentType
-            );
-
-            console.log(
-                "Marker size:",
-                data.byteLength,
-                "bytes"
-            );
-
-            setDiagnostic(
-                "Marker berhasil diakses: " +
-                size +
-                " bytes."
-            );
-
-            return data.byteLength;
-
+            console.error(error);
         }
+    });
 
+    /*
+     * 7. Jalankan pemeriksaan file
+     */
+    checkMarker();
 
-        // =========================================
-        // 12. MEMULAI MINDAR
-        // =========================================
-
-        startButton.addEventListener(
-            "click",
-            async () => {
-
-                if (!arSystem) {
-
-                    setStatus(
-                        "MindAR belum siap."
-                    );
-
-                    return;
-
-                }
-
-                if (arStarting || arReady) {
-
-                    return;
-
-                }
-
-                arStarting = true;
-
-                startButton.disabled = true;
-
-                try {
-
-                    // Tahap 1: periksa file marker
-
-                    const markerSize =
-                        await checkMarker();
-
-
-                    // Tahap 2: mulai MindAR
-
-                    setStatus(
-                        "Marker tersedia. Memulai MindAR..."
-                    );
-
-                    setDiagnostic(
-                        "Marker: " +
-                        markerSize.toLocaleString("id-ID") +
-                        " bytes. Menjalankan arSystem.start()."
-                    );
-
-
-                    // Timeout diagnostik
-
-                    timeoutHandler = setTimeout(
-                        () => {
-
-                            if (!arReady) {
-
-                                arStarting = false;
-
-                                setStatus(
-                                    "TIMEOUT: MindAR belum mengirim event arReady."
-                                );
-
-                                setDiagnostic(
-                                    "Periksa Console browser dan proses inisialisasi tracker."
-                                );
-
-                                startButton.disabled = false;
-
-                                startButton.textContent =
-                                    "Coba Lagi";
-
-                                console.warn(
-                                    "MindAR timeout setelah 30 detik."
-                                );
-
-                            }
-
-                        },
-                        TIMEOUT_DURATION
-                    );
-
-
-                    // PENTING:
-                    // Mengikuti pola resmi MindAR.
-                    // Tidak menggunakan await.
-
-                    arSystem.start();
-
-                    console.log(
-                        "arSystem.start() sudah dipanggil."
-                    );
-
-                    setStatus(
-                        "MindAR sedang menginisialisasi kamera dan tracker..."
-                    );
-
-
-                } catch (error) {
-
-                    arStarting = false;
-
-                    if (timeoutHandler) {
-
-                        clearTimeout(timeoutHandler);
-
-                        timeoutHandler = null;
-
-                    }
-
-                    console.error(
-                        "START ERROR:",
-                        error
-                    );
-
-                    setStatus(
-                        "GAGAL: " +
-                        (error.message || error.name)
-                    );
-
-                    setDiagnostic(
-                        error.name || "Unknown error"
-                    );
-
-                    startButton.disabled = false;
-
-                    startButton.textContent =
-                        "Coba Lagi";
-
-                }
-
-            }
-        );
-
-
-        // =========================================
-        // 13. DIAGNOSTIK AWAL
-        // =========================================
-
-        console.log(
-            "Tes MindAR berhasil dimuat."
-        );
-
-        console.log(
-            "Marker URL:",
-            MARKER_URL
-        );
-
-        console.log(
-            "Target index:",
-            TARGET_INDEX
-        );
-
-    </script>
+});
+</script>
 
 </body>
 </html>
