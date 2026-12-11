@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import os
 from data.fauna import fauna
 
@@ -51,6 +52,97 @@ def show_animal_image(path, caption=None):
         st.info("Gambar belum tersedia.")
 
 
+def show_animal_3d(hewan, height=420):
+    """Menampilkan model 3D fauna menggunakan komponen model-viewer."""
+
+    nama = hewan.get("nama", "").lower()
+
+    # Lokasi model 3D di dalam folder static/models.
+    model_files = {
+        "komodo": "komodo.glb",
+        "orangutan": "orangutan.glb",
+        "badak jawa": "badak-jawa.glb"
+    }
+
+    model_file = next(
+        (filename for key, filename in model_files.items() if key in nama),
+        None
+    )
+
+    if not model_file:
+        st.info("Model 3D untuk hewan ini belum tersedia.")
+        return
+
+    model_path = os.path.join(BASE_DIR, "static", "models", model_file)
+
+    if not os.path.exists(model_path):
+        st.warning(
+            f"File model 3D belum ditemukan: `static/models/{model_file}`. "
+            "Pastikan file GLB tersedia di folder tersebut."
+        )
+        return
+
+    # URL static Streamlit. URL ini juga digunakan oleh halaman AR proyek.
+    model_url = f"/app/static/models/{model_file}"
+
+    html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script type="module"
+            src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
+        </script>
+        <style>
+            html, body {{
+                margin: 0;
+                padding: 0;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                background: #f5faf6;
+                font-family: Arial, sans-serif;
+            }}
+            model-viewer {{
+                width: 100%;
+                height: 100%;
+                min-height: 300px;
+                background: #f5faf6;
+                --poster-color: #f5faf6;
+            }}
+            .hint {{
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 8px;
+                text-align: center;
+                color: #557260;
+                font-size: 12px;
+                pointer-events: none;
+            }}
+        </style>
+    </head>
+    <body>
+        <model-viewer
+            src="{model_url}"
+            alt="Model 3D {hewan.get('nama', 'fauna')}"
+            camera-controls
+            auto-rotate
+            rotation-per-second="20deg"
+            shadow-intensity="1"
+            exposure="1"
+            environment-image="neutral"
+            interaction-prompt="auto"
+            loading="eager">
+        </model-viewer>
+        <div class="hint">Geser untuk memutar • Scroll/cubit untuk memperbesar</div>
+    </body>
+    </html>
+    """
+
+    components.html(html, height=height, scrolling=False)
+
+
 def render_animal_card(hewan):
     """Menampilkan kartu informasi hewan."""
 
@@ -81,6 +173,9 @@ def render_animal_card(hewan):
         with col2:
             st.caption("STATUS")
             st.write(hewan["status"])
+
+        with st.expander("🧊 Lihat Tampilan 3D"):
+            show_animal_3d(hewan, height=360)
 
 
 # =====================================================
@@ -593,6 +688,9 @@ elif menu == "Detail Fauna":
             hewan.get("gambar"),
             hewan["nama"]
         )
+
+        st.markdown("### 🧊 Tampilan 3D")
+        show_animal_3d(hewan, height=480)
 
     with col2:
 
