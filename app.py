@@ -154,28 +154,24 @@ def show_active_3d_viewer(context_key):
 
 
 def show_3d_button(hewan, key_suffix):
-    """Menampilkan tombol 3D di tengah dan langsung membuka tampilan 3D hewan."""
+    """Menampilkan tombol 3D selebar card hewan dan langsung membuka tampilan 3D hewan."""
     model_path = get_animal_3d_model_path(hewan)
 
-    # Kolom tengah membuat tombol rata tengah.
-    _, button_col, _ = st.columns([1, 2, 1])
-
-    with button_col:
-        if model_path:
-            if st.button(
-                "🧊 Lihat Tampilan 3D",
-                key=f"lihat_3d_{key_suffix}",
-                use_container_width=True
-            ):
-                st.session_state.active_3d_animal = hewan
-                st.rerun()
-        else:
-            st.button(
-                "🧊 Model 3D Belum Tersedia",
-                key=f"model_3d_unavailable_{key_suffix}",
-                disabled=True,
-                use_container_width=True
-            )
+    if model_path:
+        if st.button(
+            "🧊 Lihat Tampilan 3D",
+            key=f"lihat_3d_{key_suffix}",
+            use_container_width=True
+        ):
+            st.session_state.active_3d_animal = hewan
+            st.rerun()
+    else:
+        st.button(
+            "🧊 Model 3D Belum Tersedia",
+            key=f"model_3d_unavailable_{key_suffix}",
+            disabled=True,
+            use_container_width=True
+        )
 
 
 def render_animal_card(hewan, index=0):
