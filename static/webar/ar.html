@@ -9,19 +9,12 @@
 
     <link rel="stylesheet" href="ar.css">
 
-    <!--
-        defer membuat HTML tetap bisa ditampilkan
-        sambil browser mengunduh library.
-        Urutan A-Frame -> MindAR -> ar.js tetap dipertahankan.
-    -->
     <script
-        defer
         src="https://aframe.io/releases/1.5.0/aframe.min.js"
         onerror="window.AR_LIBRARY_ERRORS = (window.AR_LIBRARY_ERRORS || []).concat('A-Frame gagal dimuat');">
     </script>
 
     <script
-        defer
         src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"
         onerror="window.AR_LIBRARY_ERRORS = (window.AR_LIBRARY_ERRORS || []).concat('MindAR gagal dimuat');">
     </script>
@@ -70,14 +63,22 @@
             uiError: no;
             uiScanning: no;
             maxTrack: 1;
+            filterMinCF: 0.0001;
+            filterBeta: 0.001;
         "
         color-space="sRGB"
         renderer="
             colorManagement: true;
-            antialias: false;
+            antialias: true;
+            toneMapping: ACESFilmic;
+            toneMappingExposure: 1;
         "
+        embedded
         vr-mode-ui="enabled: false"
         device-orientation-permission-ui="enabled: false">
+
+        <a-light type="ambient" intensity="1.2"></a-light>
+        <a-light type="directional" intensity="1.4" position="1 2 2"></a-light>
 
         <a-camera
             position="0 0 0"

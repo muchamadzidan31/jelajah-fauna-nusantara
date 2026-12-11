@@ -16,14 +16,12 @@ const ARLogger = (function () {
             detail: detail ? String(detail) : ""
         };
 
-        // Batasi log agar penggunaan memori tetap kecil
         if (logs.length >= MAX_LOGS) {
             logs.shift();
         }
 
         logs.push(entry);
 
-        // Console hanya untuk pemeriksaan tambahan
         if (type === "ERROR") {
             console.error("[AR]", message, detail || "");
         } else if (type === "WARNING") {
@@ -95,7 +93,6 @@ const ARLogger = (function () {
         link.click();
         document.body.removeChild(link);
 
-        // Lepaskan URL sementara setelah proses unduhan
         setTimeout(function () {
             URL.revokeObjectURL(url);
         }, 1500);
@@ -114,7 +111,7 @@ const ARLogger = (function () {
 
 
 // ========================================
-// 1. TANGKAP ERROR JAVASCRIPT
+// 1. TANGKAP ERROR JAVASCRIPT & PROMISE
 // ========================================
 
 window.addEventListener("error", function (event) {
@@ -128,11 +125,6 @@ window.addEventListener("error", function (event) {
     );
 
 });
-
-
-// ========================================
-// 2. TANGKAP PROMISE ERROR
-// ========================================
 
 window.addEventListener("unhandledrejection", function (event) {
 
@@ -149,7 +141,7 @@ window.addEventListener("unhandledrejection", function (event) {
 
 
 // ========================================
-// 3. DATA FAUNA
+// 2. DATA FAUNA & MODEL
 // ========================================
 
 const animals = {
@@ -158,28 +150,37 @@ const animals = {
         name: "Komodo",
         description:
             "Komodo merupakan kadal terbesar di dunia yang hidup secara alami di Indonesia.",
-        model: "../models/komodo.glb"
+        model: "../models/komodo.glb",
+        scale: "0.35 0.35 0.35",
+        position: "0 0 0.08",
+        rotation: "0 0 0"
     },
 
     1: {
         name: "Orangutan",
         description:
             "Orangutan merupakan primata yang hidup di hutan Sumatra dan Kalimantan.",
-        model: "../models/orangutan.glb"
+        model: "../models/orangutan.glb",
+        scale: "0.35 0.35 0.35",
+        position: "0 0 0.08",
+        rotation: "0 0 0"
     },
 
     2: {
         name: "Badak Jawa",
         description:
             "Badak Jawa merupakan salah satu spesies badak paling langka di dunia.",
-        model: "../models/badak-jawa.glb"
+        model: "../models/badak-jawa.glb",
+        scale: "0.35 0.35 0.35",
+        position: "0 0 0.08",
+        rotation: "0 0 0"
     }
 
 };
 
 
 // ========================================
-// 4. ELEMENT HTML
+// 3. ELEMENT HTML & STATUS
 // ========================================
 
 const scene = document.getElementById("ar-scene");
@@ -197,11 +198,6 @@ const targetIds = [
     "target-badak"
 ];
 
-
-// ========================================
-// 5. STATUS APLIKASI
-// ========================================
-
 let arSystem = null;
 
 let arReady = false;
@@ -217,7 +213,7 @@ const modelElements = {};
 
 
 // ========================================
-// 6. FUNGSI STATUS
+// 4. FUNGSI STATUS & ERROR
 // ========================================
 
 function setStatus(message) {
@@ -227,11 +223,6 @@ function setStatus(message) {
     }
 
 }
-
-
-// ========================================
-// 7. FUNGSI ERROR
-// ========================================
 
 function showError(message) {
 
@@ -254,7 +245,7 @@ function showError(message) {
 
 
 // ========================================
-// 8. TOMBOL UNDUH LOG
+// 5. TOMBOL UNDUH LOG
 // ========================================
 
 if (downloadButton) {
@@ -262,7 +253,6 @@ if (downloadButton) {
     downloadButton.addEventListener("click", function () {
 
         ARLogger.info("Pengguna menekan tombol Unduh Log.");
-
         ARLogger.download();
 
     });
@@ -271,8 +261,37 @@ if (downloadButton) {
 
 
 // ========================================
-// 9. INISIALISASI SCENE
+// 6. INISIALISASI SCENE & MARKER
 // ========================================
+
+function bindTargetEvents() {
+
+    targetIds.forEach(function (id, index) {
+
+        const target = document.getElementById(id);
+
+        if (!target) {
+            ARLogger.error("Target tidak ditemukan.", id);
+            return;
+        }
+
+        target.addEventListener("targetFound", function () {
+
+            ARLogger.info("Marker ditemukan.", animals[index].name);
+            showAnimal(index);
+
+        });
+
+        target.addEventListener("targetLost", function () {
+
+            ARLogger.info("Marker tidak lagi terdeteksi.", animals[index].name);
+            resetAnimal(index);
+
+        });
+
+    });
+
+}
 
 function initializeAR() {
 
@@ -282,80 +301,27 @@ function initializeAR() {
 
     ARLogger.info("Memulai inisialisasi AR.");
 
-    // Periksa A-Frame
     if (!window.AFRAME) {
-
-        showError(
-            "A-Frame gagal dimuat. Periksa koneksi internet."
-        );
-
+        showError("A-Frame gagal dimuat. Periksa koneksi internet.");
         return;
     }
 
-    ARLogger.info("A-Frame berhasil dimuat.");
-
-    // Periksa library MindAR
     if (window.AR_LIBRARY_ERRORS && window.AR_LIBRARY_ERRORS.length) {
-
         showError(window.AR_LIBRARY_ERRORS.join(", "));
-
         return;
     }
 
-    // Periksa MindAR System
-    if (!scene || !scene.systems["mindar-image-system"]) {
-
-        showError(
-            "MindAR tidak ditemukan. Periksa library MindAR."
-        );
-
+    if (!scene || !scene.systems || !scene.systems["mindar-image-system"]) {
+        showError("MindAR tidak ditemukan. Periksa library MindAR.");
         return;
     }
 
     arSystem = scene.systems["mindar-image-system"];
-
     arInitialized = true;
 
     ARLogger.info("MindAR Image System berhasil diinisialisasi.");
 
-    // Pasang event setiap marker
-    targetIds.forEach(function (id, index) {
-
-        const target = document.getElementById(id);
-
-        if (!target) {
-
-            ARLogger.error(
-                "Target tidak ditemukan.",
-                id
-            );
-
-            return;
-        }
-
-        target.addEventListener("targetFound", function () {
-
-            ARLogger.info(
-                "Marker ditemukan.",
-                animals[index].name
-            );
-
-            showAnimal(index);
-
-        });
-
-        target.addEventListener("targetLost", function () {
-
-            ARLogger.info(
-                "Marker tidak lagi terdeteksi.",
-                animals[index].name
-            );
-
-            resetAnimal(index);
-
-        });
-
-    });
+    bindTargetEvents();
 
     startButton.disabled = false;
     startButton.textContent = "Mulai Kamera";
@@ -368,60 +334,52 @@ function initializeAR() {
 
 
 // ========================================
-// 10. EVENT AR READY
+// 7. EVENT AR READY & AR ERROR
 // ========================================
 
-scene.addEventListener("arReady", function () {
+if (scene) {
 
-    arReady = true;
-    arStarting = false;
+    scene.addEventListener("arReady", function () {
 
-    if (startTimeout) {
-        clearTimeout(startTimeout);
-        startTimeout = null;
-    }
+        arReady = true;
+        arStarting = false;
+        hasError = false;
 
-    setStatus(
-        "Kamera aktif. Arahkan kamera ke kartu edukasi."
-    );
+        if (startTimeout) {
+            clearTimeout(startTimeout);
+            startTimeout = null;
+        }
 
-    startButton.style.display = "none";
+        setStatus("Kamera aktif. Arahkan kamera ke kartu edukasi.");
+        startButton.style.display = "none";
 
-    ARLogger.info(
-        "AR READY: Kamera berhasil diaktifkan."
-    );
+        ARLogger.info("AR READY: Kamera dan pelacakan gambar aktif.");
 
-});
+    });
 
+    scene.addEventListener("arError", function (event) {
 
-// ========================================
-// 11. EVENT AR ERROR
-// ========================================
+        let detail = "";
 
-scene.addEventListener("arError", function (event) {
+        try {
+            detail = JSON.stringify(event.detail || {});
+        } catch (err) {
+            detail = String(event.detail || "Tidak ada detail error");
+        }
 
-    let detail = "";
+        ARLogger.error("MindAR mengirimkan event arError.", detail);
 
-    try {
-        detail = JSON.stringify(event.detail || {});
-    } catch (error) {
-        detail = String(event.detail || "Tidak ada detail error");
-    }
+        showError(
+            "Kamera gagal diaktifkan. Periksa izin kamera, HTTPS, dan file targets.mind."
+        );
 
-    ARLogger.error(
-        "MindAR mengirimkan event arError.",
-        detail
-    );
+    });
 
-    showError(
-        "Kamera gagal diaktifkan. Periksa izin kamera dan koneksi internet."
-    );
-
-});
+}
 
 
 // ========================================
-// 12. MULAI KAMERA
+// 8. MULAI KAMERA
 // ========================================
 
 async function startAR() {
@@ -441,56 +399,32 @@ async function startAR() {
 
     ARLogger.info("Pengguna menekan tombol Mulai Kamera.");
 
-    // Pemeriksaan HTTPS
     if (!window.isSecureContext) {
-
-        showError(
-            "Halaman harus dibuka menggunakan HTTPS."
-        );
-
+        showError("Halaman harus dibuka menggunakan HTTPS atau localhost.");
         return;
     }
 
-    // Pemeriksaan dukungan kamera browser
-    if (
-        !navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia
-    ) {
-
-        showError(
-            "Browser tidak mendukung akses kamera. Gunakan Google Chrome."
-        );
-
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError("Browser tidak mendukung akses kamera. Gunakan Google Chrome.");
         return;
     }
-
-    ARLogger.info(
-        "Pemeriksaan browser berhasil.",
-        "HTTPS: " + window.isSecureContext +
-        " | MediaDevices: " + !!navigator.mediaDevices +
-        " | getUserMedia: " + !!navigator.mediaDevices.getUserMedia +
-        " | Iframe: " + (window.self !== window.top)
-    );
 
     arStarting = true;
 
     startButton.disabled = true;
     startButton.textContent = "Mengaktifkan Kamera...";
 
-    setStatus(
-        "Meminta akses kamera dan menyiapkan pelacakan gambar..."
-    );
+    setStatus("Meminta akses kamera dan memuat target marker...");
 
     ARLogger.info("Memanggil arSystem.start().");
 
-    // Peringatan jika belum ada event arReady
     startTimeout = setTimeout(function () {
 
         if (!arReady && arStarting) {
 
             ARLogger.warning(
                 "Kamera belum memberikan event arReady setelah 20 detik.",
-                "Periksa izin kamera, browser, iframe, dan koneksi internet."
+                "Periksa izin kamera, file targets.mind, dan koneksi."
             );
 
             setStatus(
@@ -505,23 +439,27 @@ async function startAR() {
 
         const result = arSystem.start();
 
-        // Tangani Promise jika tersedia
         if (result && typeof result.then === "function") {
-
             await result;
+            ARLogger.info("Promise arSystem.start() berhasil diselesaikan.");
+        }
 
-            ARLogger.info(
-                "Promise arSystem.start() berhasil diselesaikan."
-            );
-
+        if (!arReady) {
+            arReady = true;
+            arStarting = false;
+            if (startTimeout) {
+                clearTimeout(startTimeout);
+                startTimeout = null;
+            }
+            startButton.style.display = "none";
+            setStatus("Kamera aktif. Arahkan kamera ke kartu edukasi.");
         }
 
     } catch (error) {
 
         ARLogger.error(
             "arSystem.start() gagal.",
-            (error.name || "Error") + ": " +
-            (error.message || String(error))
+            (error.name || "Error") + ": " + (error.message || String(error))
         );
 
         showError(
@@ -533,118 +471,86 @@ async function startAR() {
 
 }
 
+if (startButton) {
 
-// ========================================
-// 13. EVENT TOMBOL KAMERA
-// ========================================
+    startButton.addEventListener("click", function () {
 
-startButton.addEventListener("click", function () {
+        if (hasError) {
+            ARLogger.info("Pengguna memilih memuat ulang scanner.");
+            window.location.reload();
+            return;
+        }
 
-    if (hasError) {
+        startAR();
 
-        ARLogger.info("Pengguna memilih memuat ulang scanner.");
+    });
 
-        window.location.reload();
-
-        return;
-    }
-
-    startAR();
-
-});
+}
 
 
 // ========================================
-// 14. MEMUAT MODEL 3D
+// 9. MEMUAT & MENAMPILKAN MODEL 3D
 // ========================================
 
 function loadAnimalModel(index) {
 
     const animal = animals[index];
-
     const target = document.getElementById(targetIds[index]);
 
     if (!animal || !target) {
-
-        ARLogger.warning(
-            "Data fauna atau target tidak ditemukan.",
-            "Index: " + index
-        );
-
+        ARLogger.warning("Data fauna atau target tidak ditemukan.", "Index: " + index);
         return;
     }
 
-    // Model sudah berhasil dimuat
-    if (modelStates[index] === "loaded") {
+    if (modelElements[index]) {
+        modelElements[index].setAttribute("visible", "true");
 
-        setStatus(animal.name + " berhasil ditampilkan!");
-
-        return;
-    }
-
-    // Model sedang dimuat
-    if (modelStates[index] === "loading") {
-
-        setStatus("Model " + animal.name + " sedang dimuat...");
-
+        if (modelStates[index] === "loaded") {
+            setStatus(animal.name + " berhasil ditampilkan!");
+        } else {
+            setStatus("Model " + animal.name + " sedang dimuat...");
+        }
         return;
     }
 
     modelStates[index] = "loading";
-
     setStatus("Memuat model 3D " + animal.name + "...");
 
-    ARLogger.info(
-        "Mulai memuat model 3D.",
-        animal.name + " | " + animal.model
-    );
+    ARLogger.info("Mulai memuat model 3D.", animal.name + " | " + animal.model);
 
     const model = document.createElement("a-gltf-model");
-
     modelElements[index] = model;
 
     model.setAttribute("src", animal.model);
-    model.setAttribute("position", "0 0 0.1");
-    model.setAttribute("rotation", "0 0 0");
-    model.setAttribute("scale", "0.3 0.3 0.3");
+    model.setAttribute("position", animal.position || "0 0 0.08");
+    model.setAttribute("rotation", animal.rotation || "0 0 0");
+    model.setAttribute("scale", animal.scale || "0.35 0.35 0.35");
+    model.setAttribute("visible", "true");
 
-    // Model berhasil dimuat
     model.addEventListener("model-loaded", function () {
 
         modelStates[index] = "loaded";
-
-        ARLogger.info(
-            "Model 3D berhasil dimuat.",
-            animal.name
-        );
+        ARLogger.info("Model 3D berhasil dimuat.", animal.name);
 
         if (activeTarget === index) {
-
             setStatus(animal.name + " berhasil ditampilkan!");
-
         }
 
     });
 
-    // Model gagal dimuat
     model.addEventListener("model-error", function (event) {
 
         modelStates[index] = "error";
 
         let detail = "";
-
         try {
             detail = JSON.stringify(event.detail || {});
-        } catch (error) {
+        } catch (err) {
             detail = String(event.detail || "");
         }
 
-        ARLogger.error(
-            "Model 3D gagal dimuat.",
-            animal.name + " | " + detail
-        );
+        ARLogger.error("Model 3D gagal dimuat.", animal.name + " | " + detail);
 
-        // Hapus model yang gagal agar dapat dicoba kembali
         if (model.parentNode) {
             model.parentNode.removeChild(model);
         }
@@ -652,11 +558,7 @@ function loadAnimalModel(index) {
         modelElements[index] = null;
 
         if (activeTarget === index) {
-
-            setStatus(
-                "Model " + animal.name + " gagal dimuat. Periksa koneksi internet."
-            );
-
+            setStatus("Model " + animal.name + " gagal dimuat. Periksa file " + animal.model);
         }
 
     });
@@ -667,7 +569,7 @@ function loadAnimalModel(index) {
 
 
 // ========================================
-// 15. MARKER DITEMUKAN
+// 10. MARKER DITEMUKAN & HILANG
 // ========================================
 
 function showAnimal(index) {
@@ -675,12 +577,7 @@ function showAnimal(index) {
     const animal = animals[index];
 
     if (!animal) {
-
-        ARLogger.warning(
-            "Marker dengan index tidak dikenal.",
-            index
-        );
-
+        ARLogger.warning("Marker dengan index tidak dikenal.", index);
         return;
     }
 
@@ -689,21 +586,17 @@ function showAnimal(index) {
     animalName.textContent = animal.name;
     animalDescription.textContent = animal.description;
 
-    ARLogger.info(
-        "Menampilkan informasi fauna.",
-        animal.name
-    );
+    ARLogger.info("Menampilkan informasi fauna.", animal.name);
 
     loadAnimalModel(index);
 
 }
 
-
-// ========================================
-// 16. MARKER HILANG
-// ========================================
-
 function resetAnimal(index) {
+
+    if (modelElements[index]) {
+        modelElements[index].setAttribute("visible", "false");
+    }
 
     if (activeTarget !== index) {
         return;
@@ -712,49 +605,47 @@ function resetAnimal(index) {
     activeTarget = null;
 
     animalName.textContent = "Belum ada hewan terdeteksi";
-
     animalDescription.textContent =
         "Arahkan kamera ke kartu Komodo, Orangutan, atau Badak Jawa.";
 
-    setStatus("Arahkan kamera ke kartu edukasi.");
+    setStatus("Marker hilang. Arahkan kamera ke kartu edukasi.");
 
 }
 
 
 // ========================================
-// 17. JALANKAN SETELAH SCENE SIAP
+// 11. JALANKAN INISIALISASI
 // ========================================
 
 ARLogger.info("File ar.js berhasil dimuat.");
 
 if (window.AR_LIBRARY_ERRORS && window.AR_LIBRARY_ERRORS.length) {
-
     window.AR_LIBRARY_ERRORS.forEach(function (message) {
         ARLogger.error("Library Error", message);
     });
+}
+
+function tryInit() {
+
+    if (arInitialized) {
+        return;
+    }
+
+    if (scene && scene.systems && scene.systems["mindar-image-system"]) {
+        initializeAR();
+    }
 
 }
 
 if (scene) {
 
     if (scene.hasLoaded) {
-
-        initializeAR();
-
-    } else {
-
-        ARLogger.info("Menunggu scene A-Frame selesai dimuat.");
-
-        scene.addEventListener(
-            "loaded",
-            initializeAR,
-            { once: true }
-        );
-
+        tryInit();
     }
 
+    scene.addEventListener("loaded", tryInit, { once: true });
+    window.addEventListener("load", tryInit, { once: true });
+
 } else {
-
     showError("Elemen a-scene tidak ditemukan.");
-
 }
