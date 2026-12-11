@@ -52,12 +52,11 @@ def show_animal_image(path, caption=None):
         st.info("Gambar belum tersedia.")
 
 
-def show_animal_3d(hewan, height=420):
-    """Menampilkan model 3D fauna menggunakan komponen model-viewer."""
+def get_animal_3d_url(hewan):
+    """Membuat URL halaman khusus untuk melihat model 3D fauna."""
 
     nama = hewan.get("nama", "").lower()
 
-    # Lokasi model 3D di dalam folder static/models.
     model_files = {
         "komodo": "komodo.glb",
         "orangutan": "orangutan.glb",
@@ -70,77 +69,39 @@ def show_animal_3d(hewan, height=420):
     )
 
     if not model_file:
-        st.info("Model 3D untuk hewan ini belum tersedia.")
-        return
+        return None
 
     model_path = os.path.join(BASE_DIR, "static", "models", model_file)
 
     if not os.path.exists(model_path):
-        st.warning(
-            f"File model 3D belum ditemukan: `static/models/{model_file}`. "
-            "Pastikan file GLB tersedia di folder tersebut."
-        )
-        return
+        return None
 
-    # URL static Streamlit. URL ini juga digunakan oleh halaman AR proyek.
-    model_url = f"/app/static/models/{model_file}"
+    return f"/app/static/webar/viewer3d.html?model={model_file}"
 
-    html = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <script type="module"
-            src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js">
-        </script>
-        <style>
-            html, body {{
-                margin: 0;
-                padding: 0;
-                width: 100%;
-                height: 100%;
-                overflow: hidden;
-                background: #f5faf6;
-                font-family: Arial, sans-serif;
-            }}
-            model-viewer {{
-                width: 100%;
-                height: 100%;
-                min-height: 300px;
-                background: #f5faf6;
-                --poster-color: #f5faf6;
-            }}
-            .hint {{
-                position: absolute;
-                left: 0;
-                right: 0;
-                bottom: 8px;
-                text-align: center;
-                color: #557260;
-                font-size: 12px;
-                pointer-events: none;
-            }}
-        </style>
-    </head>
-    <body>
-        <model-viewer
-            src="{model_url}"
-            alt="Model 3D {hewan.get('nama', 'fauna')}"
-            camera-controls
-            auto-rotate
-            rotation-per-second="20deg"
-            shadow-intensity="1"
-            exposure="1"
-            environment-image="neutral"
-            interaction-prompt="auto"
-            loading="eager">
-        </model-viewer>
-        <div class="hint">Geser untuk memutar • Scroll/cubit untuk memperbesar</div>
-    </body>
-    </html>
-    """
 
-    components.html(html, height=height, scrolling=False)
+def show_3d_button(hewan, key_suffix):
+    """Menampilkan tombol 3D di tengah dan membuka halaman khusus."""
+
+    viewer_url = get_animal_3d_url(hewan)
+
+    # Kolom tengah membuat tombol rata tengah.
+    _, button_col, _ = st.columns([1, 2, 1])
+
+    with button_col:
+        if viewer_url:
+            st.link_button(
+                "🧊 Lihat Tampilan 3D",
+                viewer_url,
+                use_container_width=True
+            )
+        else:
+            st.button(
+                "🧊 Model 3D Belum Tersedia",
+                key=f"model_3d_unavailable_{key_suffix}",
+                disabled=True,
+                use_container_width=True
+            )
+
 
 
 def render_animal_card(hewan):
@@ -174,8 +135,7 @@ def render_animal_card(hewan):
             st.caption("STATUS")
             st.write(hewan["status"])
 
-        with st.expander("🧊 Lihat Tampilan 3D"):
-            show_animal_3d(hewan, height=360)
+        show_3d_button(hewan, f"card_{hewan['nama']}")
 
 
 # =====================================================
@@ -690,7 +650,7 @@ elif menu == "Detail Fauna":
         )
 
         st.markdown("### 🧊 Tampilan 3D")
-        show_animal_3d(hewan, height=480)
+        show_3d_button(hewan, f"detail_{hewan['nama']}")
 
     with col2:
 
