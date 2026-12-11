@@ -1,6 +1,7 @@
+import base64
+import os
 import streamlit as st
 import streamlit.components.v1 as components
-import os
 from data.fauna import fauna
 
 # =====================================================
@@ -19,6 +20,9 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+if "active_3d_animal" not in st.session_state:
+    st.session_state.active_3d_animal = None
 
 
 # =====================================================
@@ -52,9 +56,8 @@ def show_animal_image(path, caption=None):
         st.info("Gambar belum tersedia.")
 
 
-def get_animal_3d_url(hewan):
-    """Membuat URL halaman khusus untuk melihat model 3D fauna."""
-
+def get_animal_3d_model_path(hewan):
+    """Mengambil path file .glb berdasarkan nama hewan jika tersedia."""
     nama = hewan.get("nama", "").lower()
 
     model_files = {
@@ -76,24 +79,96 @@ def get_animal_3d_url(hewan):
     if not os.path.exists(model_path):
         return None
 
-    return f"/app/static/webar/viewer3d.html?model={model_file}"
+    return model_path
+
+
+@st.cache_data(show_spinner=False)
+def encode_glb_base64(model_path):
+    """Mengubah file .glb menjadi base64 dengan cache agar tidak dibaca ulang tiap rerun."""
+    with open(model_path, "rb") as f:
+        return base64.b64encode(f.read()).decode("utf-8")
+
+
+def render_3d_viewer(model_path, title="Model 3D", height=430):
+    """Menampilkan model .glb langsung di dalam aplikasi menggunakan <model-viewer>."""
+    b64_glb = encode_glb_base64(model_path)
+
+    viewer_html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="utf-8" />
+        <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+        <style>
+            body {{
+                margin: 0;
+                background: #f7faf7;
+                font-family: sans-serif;
+            }}
+            model-viewer {{
+                width: 100%;
+                height: {height}px;
+                border-radius: 14px;
+                background-color: #eaf5ed;
+            }}
+        </style>
+    </head>
+    <body>
+        <model-viewer
+            src="data:model/gltf-binary;base64,{b64_glb}"
+            alt="{title}"
+            camera-controls
+            auto-rotate
+            shadow-intensity="1">
+        </model-viewer>
+    </body>
+    </html>
+    """
+    components.html(viewer_html, height=height + 16)
+
+
+def show_active_3d_viewer(context_key):
+    """Menampilkan panel model 3D jika tombol Lihat Tampilan 3D diklik."""
+    hewan_aktif = st.session_state.active_3d_animal
+    if not hewan_aktif:
+        return
+
+    model_path = get_animal_3d_model_path(hewan_aktif)
+    if not model_path:
+        return
+
+    st.write("")
+    with st.container(border=True):
+        col_judul, col_tutup = st.columns([0.82, 0.18], vertical_alignment="center")
+
+        with col_judul:
+            st.markdown(f"### 🧊 Tampilan 3D: {hewan_aktif['nama']}")
+            st.caption("Seret untuk memutar • Scroll/cubit untuk zoom • Klik kanan untuk menggeser")
+
+        with col_tutup:
+            if st.button("✖ Tutup", key=f"tutup_3d_{context_key}", use_container_width=True):
+                st.session_state.active_3d_animal = None
+                st.rerun()
+
+        render_3d_viewer(model_path, title=hewan_aktif["nama"], height=430)
 
 
 def show_3d_button(hewan, key_suffix):
-    """Menampilkan tombol 3D di tengah dan membuka halaman khusus."""
-
-    viewer_url = get_animal_3d_url(hewan)
+    """Menampilkan tombol 3D di tengah dan langsung membuka tampilan 3D hewan."""
+    model_path = get_animal_3d_model_path(hewan)
 
     # Kolom tengah membuat tombol rata tengah.
     _, button_col, _ = st.columns([1, 2, 1])
 
     with button_col:
-        if viewer_url:
-            st.link_button(
+        if model_path:
+            if st.button(
                 "🧊 Lihat Tampilan 3D",
-                viewer_url,
+                key=f"lihat_3d_{key_suffix}",
                 use_container_width=True
-            )
+            ):
+                st.session_state.active_3d_animal = hewan
+                st.rerun()
         else:
             st.button(
                 "🧊 Model 3D Belum Tersedia",
@@ -103,8 +178,7 @@ def show_3d_button(hewan, key_suffix):
             )
 
 
-
-def render_animal_card(hewan):
+def render_animal_card(hewan, index=0):
     """Menampilkan kartu informasi hewan."""
 
     with st.container(border=True):
@@ -135,7 +209,7 @@ def render_animal_card(hewan):
             st.caption("STATUS")
             st.write(hewan["status"])
 
-        show_3d_button(hewan, f"card_{hewan['nama']}")
+        show_3d_button(hewan, f"card_{hewan['nama']}_{index}")
 
 
 # =====================================================
@@ -542,7 +616,9 @@ if menu == "Beranda":
     for i, hewan in enumerate(fauna):
 
         with cols[i % 3]:
-            render_animal_card(hewan)
+            render_animal_card(hewan, i)
+
+    show_active_3d_viewer("beranda")
 
     st.write("")
 
@@ -615,7 +691,9 @@ elif menu == "Katalog Fauna":
     for i, hewan in enumerate(fauna):
 
         with cols[i % 3]:
-            render_animal_card(hewan)
+            render_animal_card(hewan, i)
+
+    show_active_3d_viewer("katalog")
 
 
 # =====================================================
@@ -675,6 +753,8 @@ elif menu == "Detail Fauna":
 
         st.markdown("**🛡️ Status Konservasi**")
         st.info(hewan["status"])
+
+    show_active_3d_viewer("detail")
 
     st.divider()
 
