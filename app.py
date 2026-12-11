@@ -83,15 +83,17 @@ def get_animal_3d_model_path(hewan):
 
 
 @st.cache_data(show_spinner=False)
-def encode_glb_base64(model_path):
-    """Mengubah file .glb menjadi base64 dengan cache agar tidak dibaca ulang tiap rerun."""
-    with open(model_path, "rb") as f:
+def encode_file_base64(file_path):
+    """Mengubah file biner (.glb / .mind) menjadi string base64 dengan cache."""
+    if not file_path or not os.path.exists(file_path):
+        return None
+    with open(file_path, "rb") as f:
         return base64.b64encode(f.read()).decode("utf-8")
 
 
 def render_3d_viewer(model_path, title="Model 3D", height=430):
     """Menampilkan model .glb langsung di dalam aplikasi menggunakan <model-viewer>."""
-    b64_glb = encode_glb_base64(model_path)
+    b64_glb = encode_file_base64(model_path)
 
     viewer_html = f"""
     <!DOCTYPE html>
@@ -206,6 +208,314 @@ def render_animal_card(hewan, index=0):
             st.write(hewan["status"])
 
         show_3d_button(hewan, f"card_{hewan['nama']}_{index}")
+
+
+def render_embedded_ar_scanner():
+    """Merender WebAR MindAR langsung di dalam Streamlit tanpa bergantung pada static URL."""
+    targets_path = os.path.join(BASE_DIR, "static", "markers", "targets.mind")
+    komodo_path = os.path.join(BASE_DIR, "static", "models", "komodo.glb")
+    orangutan_path = os.path.join(BASE_DIR, "static", "models", "orangutan.glb")
+    badak_path = os.path.join(BASE_DIR, "static", "models", "badak-jawa.glb")
+
+    if not os.path.exists(targets_path):
+        st.error(
+            "File marker `static/markers/targets.mind` tidak ditemukan di repository."
+        )
+        return
+
+    b64_targets = encode_file_base64(targets_path)
+    b64_komodo = encode_file_base64(komodo_path)
+    b64_orangutan = encode_file_base64(orangutan_path)
+    b64_badak = encode_file_base64(badak_path)
+
+    ar_html = f"""
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+        <style>
+            * {{
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }}
+            html, body {{
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                font-family: Arial, sans-serif;
+                background: #101820;
+                border-radius: 14px;
+            }}
+            #ar-scene, a-scene {{
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                z-index: 1 !important;
+            }}
+            #ar-scene video, a-scene video {{
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                object-fit: cover !important;
+                z-index: 0 !important;
+            }}
+            #control-panel {{
+                position: fixed;
+                top: 12px;
+                left: 12px;
+                z-index: 20;
+                width: 280px;
+                max-width: calc(100% - 24px);
+                padding: 14px;
+                color: white;
+                background: rgba(0, 0, 0, 0.78);
+                border-radius: 12px;
+            }}
+            #control-panel h2 {{
+                font-size: 16px;
+                margin-bottom: 8px;
+            }}
+            #status {{
+                font-size: 13px;
+                line-height: 1.45;
+                color: #a9e8bd;
+                margin-bottom: 10px;
+            }}
+            #animal-info {{
+                border-top: 1px solid #555;
+                padding-top: 8px;
+            }}
+            #animal-name {{
+                font-size: 15px;
+                margin-bottom: 4px;
+            }}
+            #animal-description {{
+                font-size: 12px;
+                line-height: 1.45;
+                color: #e2e8e4;
+            }}
+            #start-camera-button {{
+                display: block;
+                width: 100%;
+                margin-top: 12px;
+                padding: 10px;
+                border: none;
+                border-radius: 8px;
+                color: white;
+                background: #238b57;
+                font-size: 14px;
+                font-weight: bold;
+                cursor: pointer;
+            }}
+            #start-camera-button:disabled {{
+                opacity: 0.55;
+                cursor: not-allowed;
+            }}
+        </style>
+    </head>
+    <body>
+        <div id="control-panel">
+            <h2>🐾 AR Fauna Scanner</h2>
+            <p id="status">Menyiapkan AR Scanner...</p>
+            <div id="animal-info">
+                <h3 id="animal-name">Belum ada hewan terdeteksi</h3>
+                <p id="animal-description">
+                    Arahkan kamera ke kartu Komodo, Orangutan, atau Badak Jawa.
+                </p>
+            </div>
+            <button id="start-camera-button" type="button" disabled>
+                Menyiapkan kamera...
+            </button>
+        </div>
+
+        <a-scene
+            id="ar-scene"
+            mindar-image="
+                imageTargetSrc: data:application/octet-stream;base64,{b64_targets};
+                autoStart: false;
+                uiLoading: no;
+                uiError: no;
+                uiScanning: no;
+                maxTrack: 1;
+            "
+            color-space="sRGB"
+            renderer="colorManagement: true; antialias: true;"
+            embedded
+            vr-mode-ui="enabled: false"
+            device-orientation-permission-ui="enabled: false">
+
+            <a-light type="ambient" intensity="1.2"></a-light>
+            <a-light type="directional" intensity="1.4" position="1 2 2"></a-light>
+
+            <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+            <a-entity id="target-komodo" mindar-image-target="targetIndex: 0"></a-entity>
+            <a-entity id="target-orangutan" mindar-image-target="targetIndex: 1"></a-entity>
+            <a-entity id="target-badak" mindar-image-target="targetIndex: 2"></a-entity>
+        </a-scene>
+
+        <script>
+            // Pastikan iframe induk mengizinkan akses kamera
+            try {{
+                if (window.frameElement) {{
+                    window.frameElement.setAttribute(
+                        "allow",
+                        "camera; microphone; accelerometer; gyroscope; xr-spatial-tracking"
+                    );
+                }}
+            }} catch (e) {{}}
+
+            const animals = {{
+                0: {{
+                    name: "Komodo",
+                    description: "Komodo merupakan kadal terbesar di dunia yang hidup secara alami di Indonesia.",
+                    modelData: "{b64_komodo or ''}"
+                }},
+                1: {{
+                    name: "Orangutan",
+                    description: "Orangutan merupakan primata yang hidup di hutan Sumatra dan Kalimantan.",
+                    modelData: "{b64_orangutan or ''}"
+                }},
+                2: {{
+                    name: "Badak Jawa",
+                    description: "Badak Jawa merupakan salah satu spesies badak paling langka di dunia.",
+                    modelData: "{b64_badak or ''}"
+                }}
+            }};
+
+            const scene = document.getElementById("ar-scene");
+            const statusText = document.getElementById("status");
+            const animalName = document.getElementById("animal-name");
+            const animalDescription = document.getElementById("animal-description");
+            const startButton = document.getElementById("start-camera-button");
+            const targetIds = ["target-komodo", "target-orangutan", "target-badak"];
+
+            let arSystem = null;
+            let arReady = false;
+            let arStarting = false;
+            let arInitialized = false;
+            let activeTarget = null;
+            const modelElements = {{}};
+
+            function setStatus(msg) {{
+                statusText.textContent = msg;
+            }}
+
+            function loadAnimalModel(index) {{
+                const animal = animals[index];
+                const target = document.getElementById(targetIds[index]);
+                if (!animal || !target || !animal.modelData) return;
+
+                if (modelElements[index]) {{
+                    modelElements[index].setAttribute("visible", "true");
+                    setStatus(animal.name + " berhasil ditampilkan!");
+                    return;
+                }}
+
+                setStatus("Memuat model 3D " + animal.name + "...");
+
+                const model = document.createElement("a-gltf-model");
+                modelElements[index] = model;
+                model.setAttribute("src", "data:model/gltf-binary;base64," + animal.modelData);
+                model.setAttribute("position", "0 0 0.08");
+                model.setAttribute("rotation", "0 0 0");
+                model.setAttribute("scale", "0.35 0.35 0.35");
+
+                model.addEventListener("model-loaded", function () {{
+                    if (activeTarget === index) {{
+                        setStatus(animal.name + " berhasil ditampilkan!");
+                    }}
+                }});
+
+                target.appendChild(model);
+            }}
+
+            function initializeAR() {{
+                if (arInitialized) return;
+                if (!scene || !scene.systems || !scene.systems["mindar-image-system"]) return;
+
+                arSystem = scene.systems["mindar-image-system"];
+                arInitialized = true;
+
+                targetIds.forEach(function (id, index) {{
+                    const target = document.getElementById(id);
+                    if (!target) return;
+
+                    target.addEventListener("targetFound", function () {{
+                        activeTarget = index;
+                        animalName.textContent = animals[index].name;
+                        animalDescription.textContent = animals[index].description;
+                        loadAnimalModel(index);
+                    }});
+
+                    target.addEventListener("targetLost", function () {{
+                        if (modelElements[index]) {{
+                            modelElements[index].setAttribute("visible", "false");
+                        }}
+                        if (activeTarget === index) {{
+                            activeTarget = null;
+                            animalName.textContent = "Belum ada hewan terdeteksi";
+                            animalDescription.textContent =
+                                "Arahkan kamera ke kartu Komodo, Orangutan, atau Badak Jawa.";
+                            setStatus("Kamera aktif. Arahkan kamera ke kartu edukasi.");
+                        }}
+                    }});
+                }});
+
+                startButton.disabled = false;
+                startButton.textContent = "📷 Mulai Kamera";
+                setStatus("Scanner siap. Tekan tombol Mulai Kamera.");
+            }}
+
+            scene.addEventListener("arReady", function () {{
+                arReady = true;
+                arStarting = false;
+                startButton.style.display = "none";
+                setStatus("Kamera aktif. Arahkan kamera ke kartu edukasi.");
+            }});
+
+            scene.addEventListener("arError", function () {{
+                arStarting = false;
+                startButton.disabled = false;
+                startButton.textContent = "Coba Lagi";
+                setStatus("Kamera gagal dibuka. Pastikan izin kamera pada browser sudah diizinkan.");
+            }});
+
+            startButton.addEventListener("click", async function () {{
+                if (!arSystem || arStarting || arReady) return;
+                arStarting = true;
+                startButton.disabled = true;
+                startButton.textContent = "Mengaktifkan Kamera...";
+                setStatus("Meminta izin akses kamera...");
+
+                try {{
+                    await arSystem.start();
+                }} catch (err) {{
+                    arStarting = false;
+                    startButton.disabled = false;
+                    startButton.textContent = "Coba Lagi";
+                    setStatus("Gagal membuka kamera: " + (err.message || err));
+                }}
+            }});
+
+            if (scene.hasLoaded) {{
+                initializeAR();
+            }} else {{
+                scene.addEventListener("loaded", initializeAR, {{ once: true }});
+            }}
+        </script>
+    </body>
+    </html>
+    """
+    components.html(ar_html, height=580)
 
 
 # =====================================================
@@ -791,63 +1101,7 @@ elif menu == "AR Scanner":
 
     st.write("")
 
-    with st.container(border=True):
-
-        col1, col2 = st.columns([1.2, 1])
-
-        with col1:
-
-            st.markdown("### 🚀 Mulai Pengalaman AR")
-
-            st.write(
-                """
-                Arahkan kamera perangkat ke kartu edukasi
-                hewan untuk menampilkan model 3D.
-
-                Kartu yang dapat dipindai:
-                """
-            )
-
-            st.markdown(
-                """
-                - 🦎 Komodo
-                - 🦧 Orangutan
-                - 🦏 Badak Jawa
-                """
-            )
-
-            ar_url = "/app/static/webar/ar.html"
-
-            st.link_button(
-                "🚀 Buka AR Scanner",
-                ar_url,
-                type="primary",
-                use_container_width=True
-            )
-
-        with col2:
-
-            st.markdown(
-                """
-                <div style="
-                    background:#eaf5ed;
-                    padding:25px;
-                    border-radius:15px;
-                    text-align:center;
-                ">
-                    <div style="font-size:75px;">📷</div>
-                    <h3 style="color:#205c39;">
-                        Scan & Explore
-                    </h3>
-                    <p>
-                        Pindai kartu edukasi dan
-                        kenali fauna Indonesia
-                        dalam bentuk 3D.
-                    </p>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
+    render_embedded_ar_scanner()
 
     st.write("")
 
@@ -856,16 +1110,10 @@ elif menu == "AR Scanner":
         **Petunjuk penggunaan:**
 
         1. Siapkan kartu marker Komodo, Orangutan, atau Badak Jawa.
-        2. Tekan tombol Buka AR Scanner.
+        2. Tekan tombol **📷 Mulai Kamera** di dalam kotak AR di atas.
         3. Izinkan akses kamera pada browser.
-        4. Arahkan kamera ke kartu marker.
-        5. Tunggu hingga objek 3D muncul.
+        4. Arahkan kamera ke kartu marker hingga model 3D muncul.
         """
-    )
-
-    st.info(
-        "Pastikan halaman AR dibuka melalui HTTPS ketika "
-        "aplikasi sudah dihosting, agar kamera dapat digunakan."
     )
 
 
