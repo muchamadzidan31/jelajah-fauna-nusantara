@@ -150,7 +150,7 @@ const animals = {
         name: "Komodo",
         description:
             "Komodo merupakan kadal terbesar di dunia yang hidup secara alami di Indonesia.",
-        model: "../models/komodo.glb",
+        model: "../models/komodo10.glb",
         scale: "0.35 0.35 0.35",
         position: "0 0 0.08",
         rotation: "0 0 0"
