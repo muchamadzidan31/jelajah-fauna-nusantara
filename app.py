@@ -339,10 +339,39 @@ def render_embedded_ar_scanner():
                 opacity: 0.55;
                 cursor: not-allowed;
             }}
+            #live-scan-badge {{
+                position: absolute;
+                top: 12px;
+                right: 12px;
+                z-index: 25;
+                max-width: 320px;
+                padding: 8px 12px;
+                border-radius: 999px;
+                font-size: 12px;
+                font-weight: 700;
+                color: #ffffff;
+                background: rgba(23, 63, 42, 0.88);
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                pointer-events: none;
+                overflow-wrap: anywhere;
+            }}
+            #live-scan-badge.status-scanning {{
+                background: rgba(31, 78, 121, 0.9);
+            }}
+            #live-scan-badge.status-success {{
+                background: rgba(35, 139, 87, 0.95);
+            }}
+            #live-scan-badge.status-error {{
+                background: rgba(180, 35, 24, 0.95);
+            }}
         </style>
     </head>
     <body>
         <div id="ar-wrapper">
+            <div id="live-scan-badge" class="status-scanning">
+                ⏳ Menyiapkan scanner...
+            </div>
+
             <div id="control-panel">
                 <h2>🐾 AR Fauna Scanner</h2>
                 <p id="status">Menyiapkan AR Scanner...</p>
@@ -414,6 +443,7 @@ def render_embedded_ar_scanner():
 
             const scene = document.getElementById("ar-scene");
             const statusText = document.getElementById("status");
+            const liveBadge = document.getElementById("live-scan-badge");
             const animalName = document.getElementById("animal-name");
             const animalDescription = document.getElementById("animal-description");
             const startButton = document.getElementById("start-camera-button");
@@ -424,10 +454,24 @@ def render_embedded_ar_scanner():
             let arStarting = false;
             let arInitialized = false;
             let activeTarget = null;
+            let startTimeout = null;
             const modelElements = {{}};
 
-            function setStatus(msg) {{
+            function setStatus(msg, state = "scanning") {{
                 statusText.textContent = msg;
+                if (!liveBadge) return;
+
+                liveBadge.classList.remove("status-scanning", "status-success", "status-error");
+                if (state === "success") {{
+                    liveBadge.classList.add("status-success");
+                    liveBadge.textContent = "✅ " + msg;
+                }} else if (state === "error") {{
+                    liveBadge.classList.add("status-error");
+                    liveBadge.textContent = "❌ " + msg;
+                }} else {{
+                    liveBadge.classList.add("status-scanning");
+                    liveBadge.textContent = "⏳ " + msg;
+                }}
             }}
 
             function loadAnimalModel(index) {{
@@ -437,11 +481,11 @@ def render_embedded_ar_scanner():
 
                 if (modelElements[index]) {{
                     modelElements[index].setAttribute("visible", "true");
-                    setStatus(animal.name + " berhasil ditampilkan!");
+                    setStatus("BERHASIL: " + animal.name + " terdeteksi & tampil", "success");
                     return;
                 }}
 
-                setStatus("Memuat model 3D " + animal.name + "...");
+                setStatus("Memuat model 3D " + animal.name + "...", "scanning");
 
                 const model = document.createElement("a-gltf-model");
                 modelElements[index] = model;
@@ -452,7 +496,13 @@ def render_embedded_ar_scanner():
 
                 model.addEventListener("model-loaded", function () {{
                     if (activeTarget === index) {{
-                        setStatus(animal.name + " berhasil ditampilkan!");
+                        setStatus("BERHASIL: " + animal.name + " terdeteksi & tampil", "success");
+                    }}
+                }});
+
+                model.addEventListener("model-error", function () {{
+                    if (activeTarget === index) {{
+                        setStatus("GAGAL memuat model 3D " + animal.name, "error");
                     }}
                 }});
 
@@ -474,6 +524,7 @@ def render_embedded_ar_scanner():
                         activeTarget = index;
                         animalName.textContent = animals[index].name;
                         animalDescription.textContent = animals[index].description;
+                        setStatus("BERHASIL: Marker " + animals[index].name + " terbaca", "success");
                         loadAnimalModel(index);
                     }});
 
@@ -486,29 +537,31 @@ def render_embedded_ar_scanner():
                             animalName.textContent = "Belum ada hewan terdeteksi";
                             animalDescription.textContent =
                                 "Arahkan kamera ke kartu Komodo, Orangutan, atau Badak Jawa.";
-                            setStatus("Kamera aktif. Arahkan kamera ke kartu edukasi.");
+                            setStatus("SCANNING: Cari kartu marker...", "scanning");
                         }}
                     }});
                 }});
 
                 startButton.disabled = false;
                 startButton.textContent = "📷 Mulai Kamera";
-                setStatus("Scanner siap. Tekan tombol Mulai Kamera.");
+                setStatus("Scanner siap. Tekan tombol Mulai Kamera.", "scanning");
             }}
 
             scene.addEventListener("arReady", function () {{
+                if (startTimeout) clearTimeout(startTimeout);
                 arReady = true;
                 arStarting = false;
                 startButton.style.display = "none";
-                setStatus("Kamera aktif. Arahkan kamera ke kartu edukasi.");
+                setStatus("SCANNING: Kamera aktif, arahkan ke marker", "scanning");
             }});
 
             scene.addEventListener("arError", function (event) {{
+                if (startTimeout) clearTimeout(startTimeout);
                 arStarting = false;
                 startButton.disabled = false;
                 startButton.textContent = "Coba Lagi";
                 const detail = event && event.detail ? JSON.stringify(event.detail) : "";
-                setStatus("Kamera gagal dibuka. " + (detail || "Pastikan izin kamera diizinkan."));
+                setStatus("GAGAL buka kamera" + (detail ? ": " + detail : ""), "error");
             }});
 
             startButton.addEventListener("click", async function () {{
@@ -516,15 +569,26 @@ def render_embedded_ar_scanner():
                 arStarting = true;
                 startButton.disabled = true;
                 startButton.textContent = "Mengaktifkan Kamera...";
-                setStatus("Meminta izin akses kamera...");
+                setStatus("Meminta izin kamera...", "scanning");
+
+                if (startTimeout) clearTimeout(startTimeout);
+                startTimeout = setTimeout(function () {{
+                    if (!arReady && arStarting) {{
+                        arStarting = false;
+                        startButton.disabled = false;
+                        startButton.textContent = "Coba Lagi";
+                        setStatus("GAGAL: Timeout menunggu kamera", "error");
+                    }}
+                }}, 15000);
 
                 try {{
                     await arSystem.start();
                 }} catch (err) {{
+                    if (startTimeout) clearTimeout(startTimeout);
                     arStarting = false;
                     startButton.disabled = false;
                     startButton.textContent = "Coba Lagi";
-                    setStatus("Gagal membuka kamera: " + (err.message || err));
+                    setStatus("GAGAL: " + (err.message || err), "error");
                 }}
             }});
 
