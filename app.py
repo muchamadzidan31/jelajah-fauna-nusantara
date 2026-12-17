@@ -259,25 +259,35 @@ def render_embedded_ar_scanner():
                 background: #101820;
                 border-radius: 14px;
             }}
-            #ar-scene, a-scene {{
-                position: fixed !important;
+            #ar-wrapper {{
+                position: relative;
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                background: #101820;
+            }}
+            #ar-scene, a-scene, #ar-scene canvas, a-scene canvas {{
+                position: absolute !important;
                 top: 0 !important;
                 left: 0 !important;
-                width: 100vw !important;
-                height: 100vh !important;
+                width: 100% !important;
+                height: 100% !important;
+                z-index: 2 !important;
+            }}
+            #ar-scene video, a-scene video, video {{
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: cover !important;
                 z-index: 1 !important;
             }}
-            #ar-scene video, a-scene video {{
-                position: fixed !important;
-                top: 0 !important;
-                left: 0 !important;
-                width: 100vw !important;
-                height: 100vh !important;
-                object-fit: cover !important;
-                z-index: 0 !important;
+            .a-enter-vr, .a-enter-ar, .a-orientation-modal {{
+                display: none !important;
             }}
             #control-panel {{
-                position: fixed;
+                position: absolute;
                 top: 12px;
                 left: 12px;
                 z-index: 20;
@@ -297,6 +307,7 @@ def render_embedded_ar_scanner():
                 line-height: 1.45;
                 color: #a9e8bd;
                 margin-bottom: 10px;
+                overflow-wrap: anywhere;
             }}
             #animal-info {{
                 border-top: 1px solid #555;
@@ -331,45 +342,47 @@ def render_embedded_ar_scanner():
         </style>
     </head>
     <body>
-        <div id="control-panel">
-            <h2>🐾 AR Fauna Scanner</h2>
-            <p id="status">Menyiapkan AR Scanner...</p>
-            <div id="animal-info">
-                <h3 id="animal-name">Belum ada hewan terdeteksi</h3>
-                <p id="animal-description">
-                    Arahkan kamera ke kartu Komodo, Orangutan, atau Badak Jawa.
-                </p>
+        <div id="ar-wrapper">
+            <div id="control-panel">
+                <h2>🐾 AR Fauna Scanner</h2>
+                <p id="status">Menyiapkan AR Scanner...</p>
+                <div id="animal-info">
+                    <h3 id="animal-name">Belum ada hewan terdeteksi</h3>
+                    <p id="animal-description">
+                        Arahkan kamera ke kartu Komodo, Orangutan, atau Badak Jawa.
+                    </p>
+                </div>
+                <button id="start-camera-button" type="button" disabled>
+                    Menyiapkan kamera...
+                </button>
             </div>
-            <button id="start-camera-button" type="button" disabled>
-                Menyiapkan kamera...
-            </button>
+
+            <a-scene
+                id="ar-scene"
+                mindar-image="
+                    imageTargetSrc: data:application/octet-stream;base64,{b64_targets};
+                    autoStart: false;
+                    uiLoading: no;
+                    uiError: no;
+                    uiScanning: no;
+                    maxTrack: 1;
+                "
+                color-space="sRGB"
+                renderer="colorManagement: true; antialias: true; alpha: true;"
+                embedded
+                vr-mode-ui="enabled: false"
+                device-orientation-permission-ui="enabled: false">
+
+                <a-light type="ambient" intensity="1.2"></a-light>
+                <a-light type="directional" intensity="1.4" position="1 2 2"></a-light>
+
+                <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+                <a-entity id="target-komodo" mindar-image-target="targetIndex: 0"></a-entity>
+                <a-entity id="target-orangutan" mindar-image-target="targetIndex: 1"></a-entity>
+                <a-entity id="target-badak" mindar-image-target="targetIndex: 2"></a-entity>
+            </a-scene>
         </div>
-
-        <a-scene
-            id="ar-scene"
-            mindar-image="
-                imageTargetSrc: data:application/octet-stream;base64,{b64_targets};
-                autoStart: false;
-                uiLoading: no;
-                uiError: no;
-                uiScanning: no;
-                maxTrack: 1;
-            "
-            color-space="sRGB"
-            renderer="colorManagement: true; antialias: true;"
-            embedded
-            vr-mode-ui="enabled: false"
-            device-orientation-permission-ui="enabled: false">
-
-            <a-light type="ambient" intensity="1.2"></a-light>
-            <a-light type="directional" intensity="1.4" position="1 2 2"></a-light>
-
-            <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-
-            <a-entity id="target-komodo" mindar-image-target="targetIndex: 0"></a-entity>
-            <a-entity id="target-orangutan" mindar-image-target="targetIndex: 1"></a-entity>
-            <a-entity id="target-badak" mindar-image-target="targetIndex: 2"></a-entity>
-        </a-scene>
 
         <script>
             try {{
@@ -490,11 +503,12 @@ def render_embedded_ar_scanner():
                 setStatus("Kamera aktif. Arahkan kamera ke kartu edukasi.");
             }});
 
-            scene.addEventListener("arError", function () {{
+            scene.addEventListener("arError", function (event) {{
                 arStarting = false;
                 startButton.disabled = false;
                 startButton.textContent = "Coba Lagi";
-                setStatus("Kamera gagal dibuka. Pastikan izin kamera pada browser sudah diizinkan.");
+                const detail = event && event.detail ? JSON.stringify(event.detail) : "";
+                setStatus("Kamera gagal dibuka. " + (detail || "Pastikan izin kamera diizinkan."));
             }});
 
             startButton.addEventListener("click", async function () {{
