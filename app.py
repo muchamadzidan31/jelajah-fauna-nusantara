@@ -712,6 +712,14 @@ st.markdown(
         -webkit-text-fill-color: #ffffff !important;
     }
 
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primary"] p,
+    [data-testid="stBaseButton-primary"] span,
+    [data-testid="stBaseButton-primary"] div {
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+    }
+
     /* Tombol Buka AR Scanner dan Periksa Jawaban */
     .stLinkButton a,
     .stFormSubmitButton button {
