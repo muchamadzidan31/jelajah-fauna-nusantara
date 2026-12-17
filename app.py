@@ -703,15 +703,6 @@ st.markdown(
        TOMBOL UTAMA
     ============================== */
 
-    /* Paksa teks putih hanya pada tombol setelah penanda Buka AR Scanner */
-    div:has(> div > div > #ar-scanner-marker) + div button,
-    div:has(> div > div > #ar-scanner-marker) + div button *,
-    div:has(> div > div > #ar-scanner-marker) + div a,
-    div:has(> div > div > #ar-scanner-marker) + div a * {
-        color: #ffffff !important;
-        -webkit-text-fill-color: #ffffff !important;
-    }
-
     [data-testid="stBaseButton-primary"],
     [data-testid="stBaseButton-primary"] p,
     [data-testid="stBaseButton-primary"] span,
