@@ -667,6 +667,31 @@ st.markdown(
         border-color: #1d5938;
     }
 
+    /* Tombol st.button (termasuk Buka AR Scanner) */
+    [data-testid="stButton"] button,
+    [data-testid="stButton"] button *,
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primary"] * {
+        color: #ffffff !important;
+    }
+
+    [data-testid="stButton"] button[kind="primary"] {
+        background-color: #28734b !important;
+        border-color: #28734b !important;
+        color: #ffffff !important;
+    }
+
+    [data-testid="stButton"] button[kind="primary"]:hover {
+        background-color: #174d30 !important;
+        border-color: #174d30 !important;
+        color: #ffffff !important;
+    }
+
+    [data-testid="stButton"] button:disabled,
+    [data-testid="stButton"] button:disabled * {
+        color: rgba(255, 255, 255, 0.75) !important;
+    }
+
     /* ==============================
        METRIC
     ============================== */
