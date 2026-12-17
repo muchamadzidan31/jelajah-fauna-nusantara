@@ -667,29 +667,25 @@ st.markdown(
         border-color: #1d5938;
     }
 
-    /* Tombol st.button (termasuk Buka AR Scanner) */
-    [data-testid="stButton"] button,
-    [data-testid="stButton"] button *,
-    [data-testid="stBaseButton-primary"],
-    [data-testid="stBaseButton-primary"] * {
+    /* Khusus tombol Buka AR Scanner saja */
+    .buka-ar-btn button,
+    .buka-ar-btn button *,
+    .buka-ar-btn a,
+    .buka-ar-btn a * {
         color: #ffffff !important;
     }
 
-    [data-testid="stButton"] button[kind="primary"] {
+    .buka-ar-btn button,
+    .buka-ar-btn a {
         background-color: #28734b !important;
         border-color: #28734b !important;
-        color: #ffffff !important;
     }
 
-    [data-testid="stButton"] button[kind="primary"]:hover {
+    .buka-ar-btn button:hover,
+    .buka-ar-btn a:hover {
         background-color: #174d30 !important;
         border-color: #174d30 !important;
         color: #ffffff !important;
-    }
-
-    [data-testid="stButton"] button:disabled,
-    [data-testid="stButton"] button:disabled * {
-        color: rgba(255, 255, 255, 0.75) !important;
     }
 
     /* ==============================
@@ -1169,6 +1165,7 @@ elif menu == "AR Scanner":
                 """
             )
 
+            st.markdown('<div class="buka-ar-btn">', unsafe_allow_html=True)
             if has_valid_external_url:
                 st.link_button(
                     "🚀 Buka AR Scanner",
@@ -1185,6 +1182,7 @@ elif menu == "AR Scanner":
                 ):
                     st.session_state.show_ar_scanner = True
                     st.rerun()
+                    st.markdown('</div>', unsafe_allow_html=True)
 
             if not targets_ada:
                 st.caption(
