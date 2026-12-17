@@ -667,27 +667,6 @@ st.markdown(
         border-color: #1d5938;
     }
 
-    /* Khusus tombol Buka AR Scanner saja */
-    .buka-ar-btn button,
-    .buka-ar-btn button *,
-    .buka-ar-btn a,
-    .buka-ar-btn a * {
-        color: #ffffff !important;
-    }
-
-    .buka-ar-btn button,
-    .buka-ar-btn a {
-        background-color: #28734b !important;
-        border-color: #28734b !important;
-    }
-
-    .buka-ar-btn button:hover,
-    .buka-ar-btn a:hover {
-        background-color: #174d30 !important;
-        border-color: #174d30 !important;
-        color: #ffffff !important;
-    }
-
     /* ==============================
        METRIC
     ============================== */
@@ -724,8 +703,36 @@ st.markdown(
        TOMBOL UTAMA
     ============================== */
 
-    /* Tombol Buka AR Scanner dan Periksa Jawaban */
-    .stLinkButton a,
+    /* Khusus tombol Buka AR Scanner saja */
+    .buka-ar-btn button,
+    .buka-ar-btn button *,
+    .buka-ar-btn a,
+    .buka-ar-btn a * {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+    }
+
+    .buka-ar-btn button,
+    .buka-ar-btn a {
+        background-color: #28734b !important;
+        border: 1px solid #28734b !important;
+        border-radius: 10px;
+    }
+
+    .buka-ar-btn button:hover,
+    .buka-ar-btn a:hover {
+        background-color: #174d30 !important;
+        border-color: #174d30 !important;
+        color: #ffffff !important;
+    }
+
+    .buka-ar-btn button:active,
+    .buka-ar-btn a:active {
+        background-color: #123d26 !important;
+        color: #ffffff !important;
+    }
+
+    /* Tombol Periksa Jawaban di Form Kuis */
     .stFormSubmitButton button {
         background-color: #28734b !important;
         color: #ffffff !important;
@@ -734,23 +741,17 @@ st.markdown(
         font-weight: 700 !important;
     }
 
-    /* Warna teks di dalam tombol */
-    .stLinkButton a *,
     .stFormSubmitButton button * {
         color: #ffffff !important;
         font-weight: 700 !important;
     }
 
-    /* Efek ketika mouse diarahkan ke tombol */
-    .stLinkButton a:hover,
     .stFormSubmitButton button:hover {
         background-color: #174d30 !important;
         border-color: #174d30 !important;
         color: #ffffff !important;
     }
 
-    /* Efek ketika tombol ditekan */
-    .stLinkButton a:active,
     .stFormSubmitButton button:active {
         background-color: #123d26 !important;
         color: #ffffff !important;
@@ -1182,7 +1183,7 @@ elif menu == "AR Scanner":
                 ):
                     st.session_state.show_ar_scanner = True
                     st.rerun()
-                    st.markdown('</div>', unsafe_allow_html=True)
+            st.markdown('</div>', unsafe_allow_html=True)
 
             if not targets_ada:
                 st.caption(
