@@ -70,7 +70,7 @@ def get_animal_3d_model_path(hewan):
     nama = hewan.get("nama", "").lower()
 
     model_files = {
-        "komodo": "komodo10.glb",
+        "komodo": "komodo2.glb",
         "orangutan": "orangutan.glb",
         "badak jawa": "badak-jawa.glb"
     }
@@ -222,7 +222,7 @@ def render_animal_card(hewan, index=0):
 def render_embedded_ar_scanner():
     """Merender WebAR MindAR di dalam halaman AR Scanner."""
     targets_path = os.path.join(BASE_DIR, "static", "markers", "targets.mind")
-    komodo_path = os.path.join(BASE_DIR, "static", "models", "komodo10.glb")
+    komodo_path = os.path.join(BASE_DIR, "static", "models", "komodo2.glb")
     orangutan_path = os.path.join(BASE_DIR, "static", "models", "orangutan.glb")
     badak_path = os.path.join(BASE_DIR, "static", "models", "badak-jawa.glb")
 
