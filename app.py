@@ -455,6 +455,7 @@ def render_embedded_ar_scanner():
             let arInitialized = false;
             let activeTarget = null;
             let startTimeout = null;
+            let videoPollTimer = null;
             const modelElements = {{}};
 
             function setStatus(msg, state = "scanning") {{
@@ -472,6 +473,26 @@ def render_embedded_ar_scanner():
                     liveBadge.classList.add("status-scanning");
                     liveBadge.textContent = "⏳ " + msg;
                 }}
+            }}
+
+            function stopCameraWatchers() {{
+                if (startTimeout) {{
+                    clearTimeout(startTimeout);
+                    startTimeout = null;
+                }}
+                if (videoPollTimer) {{
+                    clearInterval(videoPollTimer);
+                    videoPollTimer = null;
+                }}
+            }}
+
+            function markCameraActive() {{
+                if (arReady) return;
+                stopCameraWatchers();
+                arReady = true;
+                arStarting = false;
+                startButton.style.display = "none";
+                setStatus("SCANNING: Kamera aktif, arahkan ke marker", "scanning");
             }}
 
             function loadAnimalModel(index) {{
@@ -521,6 +542,10 @@ def render_embedded_ar_scanner():
                     if (!target) return;
 
                     target.addEventListener("targetFound", function () {{
+                        stopCameraWatchers();
+                        arReady = true;
+                        arStarting = false;
+                        startButton.style.display = "none";
                         activeTarget = index;
                         animalName.textContent = animals[index].name;
                         animalDescription.textContent = animals[index].description;
@@ -548,15 +573,11 @@ def render_embedded_ar_scanner():
             }}
 
             scene.addEventListener("arReady", function () {{
-                if (startTimeout) clearTimeout(startTimeout);
-                arReady = true;
-                arStarting = false;
-                startButton.style.display = "none";
-                setStatus("SCANNING: Kamera aktif, arahkan ke marker", "scanning");
+                markCameraActive();
             }});
 
             scene.addEventListener("arError", function (event) {{
-                if (startTimeout) clearTimeout(startTimeout);
+                stopCameraWatchers();
                 arStarting = false;
                 startButton.disabled = false;
                 startButton.textContent = "Coba Lagi";
@@ -571,20 +592,35 @@ def render_embedded_ar_scanner():
                 startButton.textContent = "Mengaktifkan Kamera...";
                 setStatus("Meminta izin kamera...", "scanning");
 
-                if (startTimeout) clearTimeout(startTimeout);
+                stopCameraWatchers();
+
+                // Cek apakah video kamera sudah benar-benar tampil meski arReady terlewat
+                videoPollTimer = setInterval(function () {{
+                    const vid = document.querySelector("#ar-wrapper video");
+                    if (vid && vid.readyState >= 2 && vid.videoWidth > 0) {{
+                        markCameraActive();
+                    }}
+                }}, 500);
+
                 startTimeout = setTimeout(function () {{
+                    stopCameraWatchers();
+                    const vid = document.querySelector("#ar-wrapper video");
+                    if (vid && vid.readyState >= 2 && vid.videoWidth > 0) {{
+                        markCameraActive();
+                        return;
+                    }}
                     if (!arReady && arStarting) {{
                         arStarting = false;
                         startButton.disabled = false;
                         startButton.textContent = "Coba Lagi";
                         setStatus("GAGAL: Timeout menunggu kamera", "error");
                     }}
-                }}, 15000);
+                }}, 25000);
 
                 try {{
                     await arSystem.start();
                 }} catch (err) {{
-                    if (startTimeout) clearTimeout(startTimeout);
+                    stopCameraWatchers();
                     arStarting = false;
                     startButton.disabled = false;
                     startButton.textContent = "Coba Lagi";
