@@ -33,6 +33,15 @@ if "active_3d_animal" not in st.session_state:
 if "show_ar_scanner" not in st.session_state:
     st.session_state.show_ar_scanner = False
 
+if "ar_target_choice" not in st.session_state:
+    st.session_state.ar_target_choice = "Auto (MindAR)"
+
+if "ar_scan_mode" not in st.session_state:
+    st.session_state.ar_scan_mode = "Deteksi Otomatis (MindAR)"
+
+if "ar_auto_sim_delay" not in st.session_state:
+    st.session_state.ar_auto_sim_delay = 2
+
 
 # =====================================================
 # 2. FUNGSI PENDUKUNG
@@ -219,8 +228,12 @@ def render_animal_card(hewan, index=0):
         show_3d_button(hewan, f"card_{hewan['nama']}_{index}")
 
 
-def render_embedded_ar_scanner():
-    """Merender WebAR MindAR di dalam halaman AR Scanner."""
+def render_embedded_ar_scanner(
+    selected_target="Auto (MindAR)",
+    scan_mode="Deteksi Otomatis (MindAR)",
+    auto_sim_delay=2
+):
+    """Merender WebAR MindAR di dalam halaman AR Scanner dengan opsi target & simulasi."""
     targets_path = os.path.join(BASE_DIR, "static", "markers", "targets.mind")
     komodo_path = os.path.join(BASE_DIR, "static", "models", "komodo4.glb")
     orangutan_path = os.path.join(BASE_DIR, "static", "models", "orangutan.glb")
@@ -236,6 +249,16 @@ def render_embedded_ar_scanner():
     b64_komodo = encode_file_base64(komodo_path)
     b64_orangutan = encode_file_base64(orangutan_path)
     b64_badak = encode_file_base64(badak_path)
+
+    target_index_map = {
+        "Auto (MindAR)": -1,
+        "Komodo": 0,
+        "Orangutan": 1,
+        "Badak Jawa": 2
+    }
+    forced_index = target_index_map.get(selected_target, -1)
+    is_sim_mode = "Simulasi" in scan_mode
+    sim_delay_ms = max(0, int(auto_sim_delay)) * 1000
 
     ar_html = f"""
     <!DOCTYPE html>
@@ -291,15 +314,20 @@ def render_embedded_ar_scanner():
                 top: 12px;
                 left: 12px;
                 z-index: 20;
-                width: 280px;
+                width: 295px;
                 max-width: calc(100% - 24px);
                 padding: 14px;
                 color: white;
-                background: rgba(0, 0, 0, 0.78);
+                background: rgba(0, 0, 0, 0.8);
                 border-radius: 12px;
             }}
             #control-panel h2 {{
                 font-size: 16px;
+                margin-bottom: 6px;
+            }}
+            #mode-caption {{
+                font-size: 11px;
+                color: #ffd166;
                 margin-bottom: 8px;
             }}
             #status {{
@@ -322,29 +350,39 @@ def render_embedded_ar_scanner():
                 line-height: 1.45;
                 color: #e2e8e4;
             }}
-            #start-camera-button {{
+            .panel-btn {{
                 display: block;
                 width: 100%;
-                margin-top: 12px;
-                padding: 10px;
+                margin-top: 10px;
+                padding: 9px;
                 border: none;
                 border-radius: 8px;
                 color: white;
-                background: #238b57;
-                font-size: 14px;
+                font-size: 13px;
                 font-weight: bold;
                 cursor: pointer;
+            }}
+            #start-camera-button {{
+                background: #238b57;
             }}
             #start-camera-button:disabled {{
                 opacity: 0.55;
                 cursor: not-allowed;
+            }}
+            #sim-scan-button {{
+                background: #2b6cb0;
+                display: none;
+            }}
+            #reset-scan-button {{
+                background: #4a5568;
+                display: none;
             }}
             #live-scan-badge {{
                 position: absolute;
                 top: 12px;
                 right: 12px;
                 z-index: 25;
-                max-width: 320px;
+                max-width: 340px;
                 padding: 8px 12px;
                 border-radius: 999px;
                 font-size: 12px;
@@ -356,13 +394,42 @@ def render_embedded_ar_scanner():
                 overflow-wrap: anywhere;
             }}
             #live-scan-badge.status-scanning {{
-                background: rgba(31, 78, 121, 0.9);
+                background: rgba(31, 78, 121, 0.92);
             }}
             #live-scan-badge.status-success {{
                 background: rgba(35, 139, 87, 0.95);
             }}
             #live-scan-badge.status-error {{
                 background: rgba(180, 35, 24, 0.95);
+            }}
+            #sim-overlay-card {{
+                position: absolute;
+                left: 50%;
+                bottom: 18px;
+                transform: translateX(-50%);
+                z-index: 24;
+                width: min(440px, calc(100% - 28px));
+                background: rgba(16, 24, 32, 0.9);
+                border: 1px solid rgba(169, 232, 189, 0.45);
+                border-radius: 14px;
+                padding: 12px;
+                color: #ffffff;
+                display: none;
+            }}
+            #sim-overlay-header {{
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 8px;
+                font-size: 13px;
+                font-weight: 700;
+                color: #a9e8bd;
+            }}
+            #sim-model-viewer {{
+                width: 100%;
+                height: 230px;
+                border-radius: 10px;
+                background: #1b2a36;
             }}
         </style>
     </head>
@@ -374,6 +441,9 @@ def render_embedded_ar_scanner():
 
             <div id="control-panel">
                 <h2>🐾 AR Fauna Scanner</h2>
+                <div id="mode-caption">
+                    Mode: {"Simulasi Scan (Fallback)" if is_sim_mode else "Deteksi Otomatis MindAR"} • Target: {selected_target}
+                </div>
                 <p id="status">Menyiapkan AR Scanner...</p>
                 <div id="animal-info">
                     <h3 id="animal-name">Belum ada hewan terdeteksi</h3>
@@ -381,9 +451,28 @@ def render_embedded_ar_scanner():
                         Arahkan kamera ke kartu Komodo, Orangutan, atau Badak Jawa.
                     </p>
                 </div>
-                <button id="start-camera-button" type="button" disabled>
+                <button id="start-camera-button" class="panel-btn" type="button" disabled>
                     Menyiapkan kamera...
                 </button>
+                <button id="sim-scan-button" class="panel-btn" type="button">
+                    🎯 Simulasikan Scan Kartu
+                </button>
+                <button id="reset-scan-button" class="panel-btn" type="button">
+                    🔄 Reset Scan
+                </button>
+            </div>
+
+            <div id="sim-overlay-card">
+                <div id="sim-overlay-header">
+                    <span id="sim-overlay-title">Model 3D Terdeteksi</span>
+                    <span id="sim-overlay-tag">SIMULASI</span>
+                </div>
+                <model-viewer
+                    id="sim-model-viewer"
+                    camera-controls
+                    auto-rotate
+                    shadow-intensity="1">
+                </model-viewer>
             </div>
 
             <a-scene
@@ -413,6 +502,10 @@ def render_embedded_ar_scanner():
             </a-scene>
         </div>
 
+        <script type="module">
+            import "https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js";
+        </script>
+
         <script>
             try {{
                 if (window.frameElement) {{
@@ -441,12 +534,21 @@ def render_embedded_ar_scanner():
                 }}
             }};
 
+            const FORCED_INDEX = {forced_index};
+            const IS_SIM_MODE = {"true" if is_sim_mode else "false"};
+            const SIM_DELAY_MS = {sim_delay_ms};
+
             const scene = document.getElementById("ar-scene");
             const statusText = document.getElementById("status");
             const liveBadge = document.getElementById("live-scan-badge");
             const animalName = document.getElementById("animal-name");
             const animalDescription = document.getElementById("animal-description");
             const startButton = document.getElementById("start-camera-button");
+            const simScanButton = document.getElementById("sim-scan-button");
+            const resetScanButton = document.getElementById("reset-scan-button");
+            const simOverlayCard = document.getElementById("sim-overlay-card");
+            const simOverlayTitle = document.getElementById("sim-overlay-title");
+            const simModelViewer = document.getElementById("sim-model-viewer");
             const targetIds = ["target-komodo", "target-orangutan", "target-badak"];
 
             let arSystem = null;
@@ -456,6 +558,7 @@ def render_embedded_ar_scanner():
             let activeTarget = null;
             let startTimeout = null;
             let videoPollTimer = null;
+            let autoSimTimer = null;
             const modelElements = {{}};
 
             function setStatus(msg, state = "scanning") {{
@@ -484,6 +587,37 @@ def render_embedded_ar_scanner():
                     clearInterval(videoPollTimer);
                     videoPollTimer = null;
                 }}
+                if (autoSimTimer) {{
+                    clearTimeout(autoSimTimer);
+                    autoSimTimer = null;
+                }}
+            }}
+
+            function showSimulatedModel(index) {{
+                const targetIndex = index >= 0 ? index : 0;
+                const animal = animals[targetIndex];
+                if (!animal) return;
+
+                activeTarget = targetIndex;
+                animalName.textContent = animal.name;
+                animalDescription.textContent = animal.description;
+
+                if (animal.modelData) {{
+                    simModelViewer.src = "data:model/gltf-binary;base64," + animal.modelData;
+                }}
+                simOverlayTitle.textContent = "Model 3D: " + animal.name;
+                simOverlayCard.style.display = "block";
+                resetScanButton.style.display = "block";
+                setStatus("SIMULASI BERHASIL: " + animal.name + " tampil", "success");
+            }}
+
+            function hideSimulatedModel() {{
+                simOverlayCard.style.display = "none";
+                resetScanButton.style.display = "none";
+                activeTarget = null;
+                animalName.textContent = "Belum ada hewan terdeteksi";
+                animalDescription.textContent =
+                    "Arahkan kamera ke kartu Komodo, Orangutan, atau Badak Jawa.";
             }}
 
             function markCameraActive() {{
@@ -492,7 +626,20 @@ def render_embedded_ar_scanner():
                 arReady = true;
                 arStarting = false;
                 startButton.style.display = "none";
-                setStatus("SCANNING: Kamera aktif, arahkan ke marker", "scanning");
+
+                if (IS_SIM_MODE) {{
+                    simScanButton.style.display = "block";
+                    const targetLabel = FORCED_INDEX >= 0 ? animals[FORCED_INDEX].name : "Komodo";
+                    setStatus(
+                        "Kamera aktif. Simulasi scan " + targetLabel + " dalam " + (SIM_DELAY_MS / 1000) + " dtk...",
+                        "scanning"
+                    );
+                    autoSimTimer = setTimeout(function () {{
+                        showSimulatedModel(FORCED_INDEX >= 0 ? FORCED_INDEX : 0);
+                    }}, SIM_DELAY_MS);
+                }} else {{
+                    setStatus("SCANNING: Kamera aktif, arahkan ke marker", "scanning");
+                }}
             }}
 
             function loadAnimalModel(index) {{
@@ -542,6 +689,7 @@ def render_embedded_ar_scanner():
                     if (!target) return;
 
                     target.addEventListener("targetFound", function () {{
+                        if (FORCED_INDEX >= 0 && index !== FORCED_INDEX) return;
                         stopCameraWatchers();
                         arReady = true;
                         arStarting = false;
@@ -557,7 +705,7 @@ def render_embedded_ar_scanner():
                         if (modelElements[index]) {{
                             modelElements[index].setAttribute("visible", "false");
                         }}
-                        if (activeTarget === index) {{
+                        if (activeTarget === index && !IS_SIM_MODE) {{
                             activeTarget = null;
                             animalName.textContent = "Belum ada hewan terdeteksi";
                             animalDescription.textContent =
@@ -571,6 +719,19 @@ def render_embedded_ar_scanner():
                 startButton.textContent = "📷 Mulai Kamera";
                 setStatus("Scanner siap. Tekan tombol Mulai Kamera.", "scanning");
             }}
+
+            simScanButton.addEventListener("click", function () {{
+                if (autoSimTimer) {{
+                    clearTimeout(autoSimTimer);
+                    autoSimTimer = null;
+                }}
+                showSimulatedModel(FORCED_INDEX >= 0 ? FORCED_INDEX : 0);
+            }});
+
+            resetScanButton.addEventListener("click", function () {{
+                hideSimulatedModel();
+                setStatus("SCANNING: Kamera aktif, arahkan ke marker", "scanning");
+            }});
 
             scene.addEventListener("arReady", function () {{
                 markCameraActive();
@@ -594,7 +755,6 @@ def render_embedded_ar_scanner():
 
                 stopCameraWatchers();
 
-                // Cek apakah video kamera sudah benar-benar tampil meski arReady terlewat
                 videoPollTimer = setInterval(function () {{
                     const vid = document.querySelector("#ar-wrapper video");
                     if (vid && vid.readyState >= 2 && vid.videoWidth > 0) {{
@@ -637,7 +797,7 @@ def render_embedded_ar_scanner():
     </body>
     </html>
     """
-    components.html(ar_html, height=580)
+    components.html(ar_html, height=620)
 
 
 # =====================================================
@@ -942,7 +1102,6 @@ col_logo, col_header = st.columns(
 )
 
 with col_logo:
-    # Memberikan jarak dari top bar Streamlit
     st.markdown(
         "<div style='height: 15px;'></div>",
         unsafe_allow_html=True
@@ -1023,9 +1182,7 @@ if menu == "Beranda":
 
     st.write("")
 
-    st.markdown(
-        "## 🌱 Selamat Datang!"
-    )
+    st.markdown("## 🌱 Selamat Datang!")
 
     st.write(
         """
@@ -1061,36 +1218,12 @@ if menu == "Beranda":
     st.markdown("## ✨ Fitur Aplikasi")
 
     fitur = [
-        (
-            "📚",
-            "Katalog Fauna",
-            "Melihat koleksi hewan langka Indonesia."
-        ),
-        (
-            "🔎",
-            "Detail Fauna",
-            "Mempelajari informasi lengkap setiap hewan."
-        ),
-        (
-            "📷",
-            "AR Scanner",
-            "Memindai kartu dan melihat model hewan 3D."
-        ),
-        (
-            "🌳",
-            "Edukasi Konservasi",
-            "Mengenal ancaman dan upaya pelestarian."
-        ),
-        (
-            "📝",
-            "Kuis Pengetahuan",
-            "Menguji pengetahuan tentang fauna Indonesia."
-        ),
-        (
-            "🌐",
-            "Berbasis Web",
-            "Dapat diakses melalui browser laptop dan HP."
-        )
+        ("📚", "Katalog Fauna", "Melihat koleksi hewan langka Indonesia."),
+        ("🔎", "Detail Fauna", "Mempelajari informasi lengkap setiap hewan."),
+        ("📷", "AR Scanner", "Memindai kartu dan melihat model hewan 3D."),
+        ("🌳", "Edukasi Konservasi", "Mengenal ancaman dan upaya pelestarian."),
+        ("📝", "Kuis Pengetahuan", "Menguji pengetahuan tentang fauna Indonesia."),
+        ("🌐", "Berbasis Web", "Dapat diakses melalui browser laptop dan HP.")
     ]
 
     feature_cols = st.columns(3)
@@ -1140,53 +1273,31 @@ elif menu == "Detail Fauna":
 
     st.markdown("## 🔎 Detail Fauna")
 
-    st.write(
-        "Pilih salah satu hewan untuk melihat informasi lengkap."
-    )
+    st.write("Pilih salah satu hewan untuk melihat informasi lengkap.")
 
-    pilihan = st.selectbox(
-        "Pilih hewan",
-        [h["nama"] for h in fauna]
-    )
+    pilihan = st.selectbox("Pilih hewan", [h["nama"] for h in fauna])
 
-    hewan = next(
-        h for h in fauna if h["nama"] == pilihan
-    )
+    hewan = next(h for h in fauna if h["nama"] == pilihan)
 
     st.write("")
 
     col1, col2 = st.columns([1, 1.2])
 
     with col1:
-        show_animal_image(
-            hewan.get("gambar"),
-            hewan["nama"]
-        )
-
+        show_animal_image(hewan.get("gambar"), hewan["nama"])
         st.markdown("### 🧊 Tampilan 3D")
         show_3d_button(hewan, f"detail_{hewan['nama']}")
 
     with col2:
-
-        st.markdown(
-            f"## {hewan['nama']}"
-        )
-
-        st.caption(
-            hewan["ilmiah"]
-        )
-
+        st.markdown(f"## {hewan['nama']}")
+        st.caption(hewan["ilmiah"])
         st.divider()
-
         st.markdown("**📍 Asal**")
         st.write(hewan["asal"])
-
         st.markdown("**🌿 Habitat**")
         st.write(hewan["habitat"])
-
         st.markdown("**🍃 Makanan**")
         st.write(hewan["makanan"])
-
         st.markdown("**🛡️ Status Konservasi**")
         st.info(hewan["status"])
 
@@ -1200,16 +1311,12 @@ elif menu == "Detail Fauna":
     col1, col2 = st.columns(2)
 
     with col1:
-
         with st.container(border=True):
-
             st.markdown("### ⚠️ Ancaman")
             st.write(hewan["ancaman"])
 
     with col2:
-
         with st.container(border=True):
-
             st.markdown("### 🌳 Upaya Pelestarian")
             st.write(hewan["konservasi"])
 
@@ -1265,6 +1372,27 @@ elif menu == "AR Scanner":
                 - 🦏 Badak Jawa
                 """
             )
+
+            st.selectbox(
+                "Pilih kartu target",
+                ["Auto (MindAR)", "Komodo", "Orangutan", "Badak Jawa"],
+                key="ar_target_choice"
+            )
+
+            st.radio(
+                "Mode pemindaian",
+                ["Deteksi Otomatis (MindAR)", "Simulasi Scan (Fallback)"],
+                key="ar_scan_mode",
+                horizontal=True
+            )
+
+            if "Simulasi" in st.session_state.ar_scan_mode:
+                st.slider(
+                    "Jeda simulasi setelah kamera aktif (detik)",
+                    min_value=0,
+                    max_value=8,
+                    key="ar_auto_sim_delay"
+                )
 
             st.html('<span id="ar-scanner-marker" style="display:none;"></span>')
             if has_valid_external_url:
@@ -1325,7 +1453,11 @@ elif menu == "AR Scanner":
                     st.session_state.show_ar_scanner = False
                     st.rerun()
 
-            render_embedded_ar_scanner()
+            render_embedded_ar_scanner(
+                selected_target=st.session_state.ar_target_choice,
+                scan_mode=st.session_state.ar_scan_mode,
+                auto_sim_delay=st.session_state.ar_auto_sim_delay
+            )
 
     st.write("")
 
@@ -1333,10 +1465,10 @@ elif menu == "AR Scanner":
         """
         **Petunjuk penggunaan:**
 
-        1. Siapkan kartu marker Komodo, Orangutan, atau Badak Jawa.
+        1. Pilih kartu target (atau biarkan `Auto (MindAR)`).
         2. Tekan tombol **Buka AR Scanner** di atas.
-        3. Izinkan akses kamera pada browser jika diminta.
-        4. Arahkan kamera ke kartu marker hingga model 3D muncul.
+        3. Tekan **Mulai Kamera** dan izinkan akses kamera pada browser.
+        4. Pada mode *Deteksi Otomatis*, arahkan kamera ke kartu marker; pada mode *Simulasi Scan*, model 3D akan muncul setelah jeda atau saat tombol simulasi ditekan.
         """
     )
 
@@ -1368,9 +1500,7 @@ elif menu == "Edukasi Konservasi":
 
     for hewan in fauna:
 
-        with st.expander(
-            f"🌿 Pelestarian {hewan['nama']}"
-        ):
+        with st.expander(f"🌿 Pelestarian {hewan['nama']}"):
 
             col1, col2 = st.columns(2)
 
@@ -1402,32 +1532,17 @@ elif menu == "Kuis":
     pertanyaan = [
         {
             "soal": "Di mana habitat utama Badak Jawa saat ini?",
-            "opsi": [
-                "Kalimantan",
-                "Ujung Kulon",
-                "Sulawesi",
-                "Papua"
-            ],
+            "opsi": ["Kalimantan", "Ujung Kulon", "Sulawesi", "Papua"],
             "jawaban": "Ujung Kulon"
         },
         {
             "soal": "Apa nama ilmiah Komodo?",
-            "opsi": [
-                "Pongo spp.",
-                "Varanus komodoensis",
-                "Rhinoceros sondaicus",
-                "Panthera tigris"
-            ],
+            "opsi": ["Pongo spp.", "Varanus komodoensis", "Rhinoceros sondaicus", "Panthera tigris"],
             "jawaban": "Varanus komodoensis"
         },
         {
             "soal": "Apa ancaman utama bagi Orangutan?",
-            "opsi": [
-                "Kerusakan hutan",
-                "Salju",
-                "Gunung es",
-                "Kekurangan air laut"
-            ],
+            "opsi": ["Kerusakan hutan", "Salju", "Gunung es", "Kekurangan air laut"],
             "jawaban": "Kerusakan hutan"
         }
     ]
@@ -1456,18 +1571,9 @@ elif menu == "Kuis":
 
             with st.container(border=True):
 
-                st.markdown(
-                    f"**Pertanyaan {i + 1}**"
-                )
-
+                st.markdown(f"**Pertanyaan {i + 1}**")
                 st.write(soal["soal"])
-
-                jawaban = st.radio(
-                    "Pilih jawaban:",
-                    soal["opsi"],
-                    key=f"soal_{i}"
-                )
-
+                jawaban = st.radio("Pilih jawaban:", soal["opsi"], key=f"soal_{i}")
                 jawaban_user.append(jawaban)
 
         submit = st.form_submit_button(
@@ -1481,67 +1587,34 @@ elif menu == "Kuis":
         skor = 0
 
         for i, soal in enumerate(pertanyaan):
-
             if jawaban_user[i] == soal["jawaban"]:
                 skor += 1
 
-        nilai = int(
-            (skor / len(pertanyaan)) * 100
-        )
+        nilai = int((skor / len(pertanyaan)) * 100)
 
         st.divider()
-
         st.markdown("## 🎉 Hasil Kuis")
 
         col1, col2 = st.columns(2)
-
         with col1:
-            st.metric(
-                "Nilai Kamu",
-                f"{nilai}/100"
-            )
-
+            st.metric("Nilai Kamu", f"{nilai}/100")
         with col2:
-            st.metric(
-                "Jawaban Benar",
-                f"{skor}/{len(pertanyaan)}"
-            )
+            st.metric("Jawaban Benar", f"{skor}/{len(pertanyaan)}")
 
         if nilai == 100:
-
-            st.success(
-                "Luar biasa! Semua jawaban kamu benar. 🌟"
-            )
-
+            st.success("Luar biasa! Semua jawaban kamu benar. 🌟")
         elif nilai >= 60:
-
-            st.info(
-                "Bagus! Kamu sudah cukup mengenal fauna Indonesia. 👏"
-            )
-
+            st.info("Bagus! Kamu sudah cukup mengenal fauna Indonesia. 👏")
         else:
-
-            st.warning(
-                "Tetap semangat! Pelajari kembali materi fauna "
-                "dan coba lagi. 💪"
-            )
+            st.warning("Tetap semangat! Pelajari kembali materi fauna dan coba lagi. 💪")
 
         with st.expander("📖 Lihat Pembahasan Jawaban"):
-
             for i, soal in enumerate(pertanyaan):
-
-                benar = (
-                    jawaban_user[i] == soal["jawaban"]
-                )
-
+                benar = (jawaban_user[i] == soal["jawaban"])
                 if benar:
-                    st.success(
-                        f"{i + 1}. Benar — {soal['jawaban']}"
-                    )
+                    st.success(f"{i + 1}. Benar — {soal['jawaban']}")
                 else:
-                    st.error(
-                        f"{i + 1}. Jawaban benar: {soal['jawaban']}"
-                    )
+                    st.error(f"{i + 1}. Jawaban benar: {soal['jawaban']}")
 
 
 # =====================================================
