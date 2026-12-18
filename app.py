@@ -287,7 +287,34 @@ def render_embedded_ar_scanner(
                 width: 100%;
                 height: 100%;
                 overflow: hidden;
-                background: #101820;
+                background: radial-gradient(circle at 50% 35%, #1d352a 0%, #101820 75%);
+            }}
+            #virtual-stage {{
+                position: absolute;
+                inset: 0;
+                z-index: 0;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                background:
+                    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px),
+                    radial-gradient(circle at 50% 45%, #234937 0%, #0e161d 80%);
+                background-size: 32px 32px, 32px 32px, 100% 100%;
+            }}
+            #virtual-stage.active {{
+                display: flex;
+            }}
+            #virtual-stage-note {{
+                position: absolute;
+                bottom: 12px;
+                right: 14px;
+                padding: 5px 10px;
+                border-radius: 8px;
+                font-size: 11px;
+                color: #d8efe0;
+                background: rgba(0, 0, 0, 0.55);
+                border: 1px solid rgba(255, 255, 255, 0.16);
             }}
             #ar-scene, a-scene, #ar-scene canvas, a-scene canvas {{
                 position: absolute !important;
@@ -318,7 +345,7 @@ def render_embedded_ar_scanner(
                 max-width: calc(100% - 24px);
                 padding: 14px;
                 color: white;
-                background: rgba(0, 0, 0, 0.8);
+                background: rgba(0, 0, 0, 0.82);
                 border-radius: 12px;
             }}
             #control-panel h2 {{
@@ -409,7 +436,7 @@ def render_embedded_ar_scanner(
                 transform: translateX(-50%);
                 z-index: 24;
                 width: min(440px, calc(100% - 28px));
-                background: rgba(16, 24, 32, 0.9);
+                background: rgba(16, 24, 32, 0.92);
                 border: 1px solid rgba(169, 232, 189, 0.45);
                 border-radius: 14px;
                 padding: 12px;
@@ -435,6 +462,12 @@ def render_embedded_ar_scanner(
     </head>
     <body>
         <div id="ar-wrapper">
+            <div id="virtual-stage">
+                <div id="virtual-stage-note">
+                    Mode Fallback Tanpa Kamera (VIDEO_FAIL)
+                </div>
+            </div>
+
             <div id="live-scan-badge" class="status-scanning">
                 ⏳ Menyiapkan scanner...
             </div>
@@ -539,6 +572,7 @@ def render_embedded_ar_scanner(
             const SIM_DELAY_MS = {sim_delay_ms};
 
             const scene = document.getElementById("ar-scene");
+            const virtualStage = document.getElementById("virtual-stage");
             const statusText = document.getElementById("status");
             const liveBadge = document.getElementById("live-scan-badge");
             const animalName = document.getElementById("animal-name");
@@ -555,6 +589,7 @@ def render_embedded_ar_scanner(
             let arReady = false;
             let arStarting = false;
             let arInitialized = false;
+            let cameraFallbackActive = false;
             let activeTarget = null;
             let startTimeout = null;
             let videoPollTimer = null;
@@ -608,7 +643,8 @@ def render_embedded_ar_scanner(
                 simOverlayTitle.textContent = "Model 3D: " + animal.name;
                 simOverlayCard.style.display = "block";
                 resetScanButton.style.display = "block";
-                setStatus("SIMULASI BERHASIL: " + animal.name + " tampil", "success");
+                const prefix = cameraFallbackActive ? "FALLBACK TAMPIL" : "SIMULASI BERHASIL";
+                setStatus(prefix + ": " + animal.name + " tampil", "success");
             }}
 
             function hideSimulatedModel() {{
@@ -620,11 +656,32 @@ def render_embedded_ar_scanner(
                     "Arahkan kamera ke kartu Komodo, Orangutan, atau Badak Jawa.";
             }}
 
+            function enterNoCameraFallback(reasonText) {{
+                stopCameraWatchers();
+                arStarting = false;
+                cameraFallbackActive = true;
+                virtualStage.classList.add("active");
+                startButton.style.display = "none";
+                simScanButton.style.display = "block";
+
+                const targetLabel = FORCED_INDEX >= 0 ? animals[FORCED_INDEX].name : "Komodo";
+                setStatus(
+                    "Kamera gagal (" + reasonText + "). Fallback aktif: simulasi " + targetLabel + " dalam " + (SIM_DELAY_MS / 1000) + " dtk...",
+                    "scanning"
+                );
+
+                autoSimTimer = setTimeout(function () {{
+                    showSimulatedModel(FORCED_INDEX >= 0 ? FORCED_INDEX : 0);
+                }}, SIM_DELAY_MS);
+            }}
+
             function markCameraActive() {{
                 if (arReady) return;
                 stopCameraWatchers();
                 arReady = true;
                 arStarting = false;
+                cameraFallbackActive = false;
+                virtualStage.classList.remove("active");
                 startButton.style.display = "none";
 
                 if (IS_SIM_MODE) {{
@@ -705,7 +762,7 @@ def render_embedded_ar_scanner(
                         if (modelElements[index]) {{
                             modelElements[index].setAttribute("visible", "false");
                         }}
-                        if (activeTarget === index && !IS_SIM_MODE) {{
+                        if (activeTarget === index && !IS_SIM_MODE && !cameraFallbackActive) {{
                             activeTarget = null;
                             animalName.textContent = "Belum ada hewan terdeteksi";
                             animalDescription.textContent =
@@ -716,8 +773,13 @@ def render_embedded_ar_scanner(
                 }});
 
                 startButton.disabled = false;
-                startButton.textContent = "📷 Mulai Kamera";
-                setStatus("Scanner siap. Tekan tombol Mulai Kamera.", "scanning");
+                startButton.textContent = IS_SIM_MODE ? "📷 Mulai Kamera / Simulasi" : "📷 Mulai Kamera";
+                setStatus(
+                    IS_SIM_MODE
+                        ? "Scanner siap. Tekan tombol untuk mulai (otomatis fallback jika kamera gagal)."
+                        : "Scanner siap. Tekan tombol Mulai Kamera.",
+                    "scanning"
+                );
             }}
 
             simScanButton.addEventListener("click", function () {{
@@ -730,7 +792,11 @@ def render_embedded_ar_scanner(
 
             resetScanButton.addEventListener("click", function () {{
                 hideSimulatedModel();
-                setStatus("SCANNING: Kamera aktif, arahkan ke marker", "scanning");
+                if (cameraFallbackActive) {{
+                    setStatus("Fallback aktif. Tekan Simulasikan Scan Kartu.", "scanning");
+                }} else {{
+                    setStatus("SCANNING: Kamera aktif, arahkan ke marker", "scanning");
+                }}
             }});
 
             scene.addEventListener("arReady", function () {{
@@ -738,16 +804,20 @@ def render_embedded_ar_scanner(
             }});
 
             scene.addEventListener("arError", function (event) {{
+                const detail = event && event.detail ? JSON.stringify(event.detail) : "VIDEO_FAIL";
+                if (IS_SIM_MODE) {{
+                    enterNoCameraFallback(detail);
+                    return;
+                }}
                 stopCameraWatchers();
                 arStarting = false;
                 startButton.disabled = false;
                 startButton.textContent = "Coba Lagi";
-                const detail = event && event.detail ? JSON.stringify(event.detail) : "";
-                setStatus("GAGAL buka kamera" + (detail ? ": " + detail : ""), "error");
+                setStatus("GAGAL buka kamera: " + detail, "error");
             }});
 
             startButton.addEventListener("click", async function () {{
-                if (!arSystem || arStarting || arReady) return;
+                if (arStarting || arReady || cameraFallbackActive) return;
                 arStarting = true;
                 startButton.disabled = true;
                 startButton.textContent = "Mengaktifkan Kamera...";
@@ -770,6 +840,10 @@ def render_embedded_ar_scanner(
                         return;
                     }}
                     if (!arReady && arStarting) {{
+                        if (IS_SIM_MODE) {{
+                            enterNoCameraFallback("TIMEOUT");
+                            return;
+                        }}
                         arStarting = false;
                         startButton.disabled = false;
                         startButton.textContent = "Coba Lagi";
@@ -777,14 +851,32 @@ def render_embedded_ar_scanner(
                     }}
                 }}, 25000);
 
-                try {{
-                    await arSystem.start();
-                }} catch (err) {{
+                if (!arSystem) {{
+                    if (IS_SIM_MODE) {{
+                        enterNoCameraFallback("AR_SYSTEM_UNAVAILABLE");
+                        return;
+                    }}
                     stopCameraWatchers();
                     arStarting = false;
                     startButton.disabled = false;
                     startButton.textContent = "Coba Lagi";
-                    setStatus("GAGAL: " + (err.message || err), "error");
+                    setStatus("GAGAL: Sistem AR belum siap", "error");
+                    return;
+                }}
+
+                try {{
+                    await arSystem.start();
+                }} catch (err) {{
+                    const errMsg = (err && (err.message || JSON.stringify(err))) || "VIDEO_FAIL";
+                    if (IS_SIM_MODE) {{
+                        enterNoCameraFallback(errMsg);
+                        return;
+                    }}
+                    stopCameraWatchers();
+                    arStarting = false;
+                    startButton.disabled = false;
+                    startButton.textContent = "Coba Lagi";
+                    setStatus("GAGAL: " + errMsg, "error");
                 }}
             }});
 
@@ -1388,7 +1480,7 @@ elif menu == "AR Scanner":
 
             if "Simulasi" in st.session_state.ar_scan_mode:
                 st.slider(
-                    "Jeda simulasi setelah kamera aktif (detik)",
+                    "Jeda simulasi setelah kamera aktif / fallback (detik)",
                     min_value=0,
                     max_value=8,
                     key="ar_auto_sim_delay"
@@ -1468,7 +1560,7 @@ elif menu == "AR Scanner":
         1. Pilih kartu target (atau biarkan `Auto (MindAR)`).
         2. Tekan tombol **Buka AR Scanner** di atas.
         3. Tekan **Mulai Kamera** dan izinkan akses kamera pada browser.
-        4. Pada mode *Deteksi Otomatis*, arahkan kamera ke kartu marker; pada mode *Simulasi Scan*, model 3D akan muncul setelah jeda atau saat tombol simulasi ditekan.
+        4. Pada mode *Deteksi Otomatis*, arahkan kamera ke kartu marker; pada mode *Simulasi Scan*, model 3D akan muncul setelah jeda (atau otomatis masuk mode fallback jika kamera gagal/`VIDEO_FAIL`).
         """
     )
 
